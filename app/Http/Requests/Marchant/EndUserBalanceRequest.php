@@ -26,7 +26,7 @@ class EndUserBalanceRequest extends FormRequest
             'imo_id' => [
                 'required',
                 'string',
-                'regex:/^(?:\+8801[3-9]\d{8}|\d{5,15})$/',
+                'regex:/^(?:\+[1-9]\d{7,14}|(?!01)\d{8,15})$/',
             ],
             'amount' => 'required|numeric|min:10|max:40000',
             // 'phone_number' => 'nullable',
