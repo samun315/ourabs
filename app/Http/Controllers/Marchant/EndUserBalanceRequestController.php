@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class EndUserBalanceRequestController extends Controller
@@ -45,7 +46,19 @@ class EndUserBalanceRequestController extends Controller
     {
         Gate::authorize('marchant.sub-distributor.balance.request.create');
         try {
+            $imoId = trim($request->imo_id);
 
+            $cacheKey = 'order_contact_' . md5($imoId);
+
+            if (!Cache::add($cacheKey, true, now()->addSeconds(30))) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'imo_id' => 'An order using this IMO ID / phone number was already placed. Please try again after 30 seconds.'
+                    ]);
+            }
+
+            // Create order here
             $storeUserInfo = $this->endUserBalanceRequestService->storeBalance($request->fields());
 
             return to_route('marchant.sub-distributor.balance.request.index')->with(
