@@ -466,7 +466,11 @@ $(".amount").on("change",function(){
 const imoIdInput = document.getElementById("kt_imo_id");
 if (imoIdInput) {
     imoIdInput.addEventListener("keypress", function (event) {
-        if (!/[0-9]/.test(event.key)) {
+        // if (!/[0-9]/.test(event.key)) {
+        //     event.preventDefault();
+        // }
+
+        if (!/[0-9+]/.test(event.key)) {
             event.preventDefault();
         }
     });

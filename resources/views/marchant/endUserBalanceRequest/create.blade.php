@@ -1,7 +1,8 @@
 @extends('master')
 @section('title', 'Add End User Balance')
 @section('page_css')
-    <link href="{{ asset('assets/custom/css/endUserBalanceRequest/style.css') }}?v={{ filemtime(public_path('assets/custom/css/endUserBalanceRequest/style.css')) }}"
+    <link
+        href="{{ asset('assets/custom/css/endUserBalanceRequest/style.css') }}?v={{ filemtime(public_path('assets/custom/css/endUserBalanceRequest/style.css')) }}"
         rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
@@ -25,14 +26,22 @@
                         enctype="multipart/form-data">
                         @csrf
 
-                        <input type="text" hidden name="current_balance" id="kt_current_balance" value="{{$account?->current_balance}}">
+                        <input type="text" hidden name="current_balance" id="kt_current_balance"
+                            value="{{ $account?->current_balance }}">
 
                         <div class="row">
                             <div class="col-md-6 fv-row mb-5">
-                                <label class="required fs-5 fw-bold mb-2">IMO Id</label>
+                                <label class="required fs-5 fw-bold mb-2">imo ID (digits only) or phone number starting with
+                                    +</label>
+                                {{-- <input type="text" name="imo_id" id="kt_imo_id"
+                                    class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
+                                    placeholder="Enter IMO Id" autocomplete="off" oninput="this.value = this.value.replace(/[^0-9]/g, '')" pattern="[0-9]*" inputmode="numeric" required /> --}}
                                 <input type="text" name="imo_id" id="kt_imo_id"
                                     class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
-                                    placeholder="Enter IMO Id" autocomplete="off" oninput="this.value = this.value.replace(/[^0-9]/g, '')" pattern="[0-9]*" inputmode="numeric" required />
+                                    placeholder="e.g.123456789 or +880XXXXXXXXXX)" autocomplete="off"
+                                    oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
+                                    pattern="(?:[0-9]{6,15}|\+8801[3-9][0-9]{8})"
+                                    title="Enter a valid IMO ID (digits only) or phone number (+880XXXXXXXXXX)" required />
                                 @error('imo_id')
                                     <span class="text-danger mt-2">{{ $message }}</span>
                                 @enderror
@@ -50,7 +59,8 @@
                                 <label class="required fs-5 fw-bold mb-2">Diamonds</label>
                                 <div class="row">
                                     <div class="col-md-6 fv-row">
-                                        <input type="number" class="form-control form-control-solid @error('amount') is-invalid @enderror"
+                                        <input type="number"
+                                            class="form-control form-control-solid @error('amount') is-invalid @enderror"
                                             name="amount" id="diamond_amount" min="10" max="40000" required
                                             placeholder="Enter Amount (Min 10, Max 40000)">
                                         @error('amount')
@@ -96,7 +106,9 @@
 @section('page_script')
 
     <!-- begin::Page Custom Stylesheets(used by this page) -->
-    <script src="{{ asset('assets/custom/js/marchant/endUserBalanceRequest/index.js') }}?v={{ filemtime(public_path('assets/custom/js/marchant/endUserBalanceRequest/index.js')) }}"></script>
+    <script
+        src="{{ asset('assets/custom/js/marchant/endUserBalanceRequest/index.js') }}?v={{ filemtime(public_path('assets/custom/js/marchant/endUserBalanceRequest/index.js')) }}">
+    </script>
     <!--end::Page Custom Stylesheets(used by this page)-->
 
 @endsection

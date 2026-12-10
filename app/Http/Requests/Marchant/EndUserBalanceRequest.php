@@ -22,7 +22,12 @@ class EndUserBalanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'imo_id' => 'required',
+            //'imo_id' => 'required',
+            'imo_id' => [
+                'required',
+                'string',
+                'regex:/^(?:\+8801[3-9]\d{8}|\d{9})$/',
+            ],
             'amount' => 'required|numeric|min:10|max:40000',
             // 'phone_number' => 'nullable',
         ];
