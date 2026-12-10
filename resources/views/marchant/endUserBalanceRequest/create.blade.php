@@ -31,7 +31,7 @@
 
                         <div class="row">
                             <div class="col-md-6 fv-row mb-5">
-                                <label class="required fs-5 fw-bold mb-2">imo ID (digits only) or phone number starting with
+                                <label class="required fs-5 fw-bold mb-2">imo ID or phone number starting with
                                     +</label>
                                 {{-- <input type="text" name="imo_id" id="kt_imo_id"
                                     class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
