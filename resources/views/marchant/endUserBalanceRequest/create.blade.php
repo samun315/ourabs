@@ -40,7 +40,7 @@
                                     class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
                                     placeholder="e.g.123456789 or +880XXXXXXXXXX" autocomplete="off"
                                     oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
-                                    pattern="(?:\+[1-9][0-9]{7,14}|(?!01)[0-9]{8,15})"
+                                    pattern="(?:\+[1-9][0-9]{7,14}|(?!01)[0-9]{2,15})"
                                     title="Enter a valid IMO ID (digits only) or phone number (+880XXXXXXXXXX)" required />
                                 @error('imo_id')
                                     <span class="text-danger mt-2">{{ $message }}</span>
