@@ -55,10 +55,7 @@ class TransferService
                 return $to_user;
             })
             ->addColumn('action', function ($row) {
-
-                $showBtn = '<button data-id="' . $row->id . '" class="btn btn-success btn-sm ms-lg-2 showOrderBtn" data-bs-toggle="modal" data-bs-target="#showModal">Show</button>';
-
-                return $showBtn;
+                return '<button type="button" data-id="' . $row->id . '" class="btn-show showTransferBalanceBtn"><i class="fas fa-eye"></i><span class="btn-show-text"> Show</span></button>';
             })
             ->rawColumns(['action', 'from_user', 'to_user'])
             ->make(true);

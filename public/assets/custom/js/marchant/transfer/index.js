@@ -118,6 +118,23 @@ const formatTableDate = (data) => {
     return `${year}-${month}-${day} ${hour.toString().padStart(2, "0")}:${minute} ${amPm}`;
 };
 
+const formatModalDate = (data) => {
+    if (!data) return "";
+
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return data;
+
+    const year = date.getFullYear().toString().slice(-2);
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+    let hour = date.getHours();
+    const amPm = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    const minute = date.getMinutes().toString().padStart(2, "0");
+
+    return `${day}-${month}-${year} ${hour.toString().padStart(2, "0")}:${minute} ${amPm}`;
+};
+
 const getTransferStatusBadgeHtml = (data) => {
     if (!data) return "";
 
@@ -167,6 +184,8 @@ if ($("#kt_table_transfer_balance").length) {
     table = $("#kt_table_transfer_balance").DataTable({
         processing: true,
         serverSide: true,
+        autoWidth: false,
+        scrollX: false,
         ajax: {
             url: BASE_URL + "/transfer/balance",
             data: function (d) {
@@ -175,18 +194,18 @@ if ($("#kt_table_transfer_balance").length) {
         },
         columns: [
             {
-                data: "DT_RowIndex",
-                name: "DT_RowIndex",
-                orderable: false,
-                searchable: false,
+                data: "id",
+                name: "balance_transfers.id",
             },
             {
                 data: "from_user",
                 name: "from_user",
+                className: "user-cell",
             },
             {
                 data: "to_user",
                 name: "to_user",
+                className: "user-cell",
             },
             {
                 data: "amount",
@@ -195,24 +214,18 @@ if ($("#kt_table_transfer_balance").length) {
             {
                 data: "status",
                 render: function (data) {
-                    if (!data) return "";
-
-                    let status = "";
-
-                    if (data == "Pending") {
-                        status = "badge badge-warning";
-                    } else if (data == "Transferred") {
-                        status = "badge badge-success";
-                    } else {
-                        status = "badge badge-danger";
-                    }
-
-                    return `<p class="${status} ">${data}</p>`;
+                    return getTransferStatusBadgeHtml(data);
                 },
             },
             {
                 data: "created_at",
-                render: formatDate,
+                render: formatTableDate,
+            },
+            {
+                data: "action",
+                name: "action",
+                orderable: false,
+                searchable: false,
             },
         ],
         columnDefs: [
@@ -222,33 +235,51 @@ if ($("#kt_table_transfer_balance").length) {
             },
         ],
         paging: true,
-        pageLength: 10,
-        lengthMenu: [10, 25, 50, 75, 100, 200],
+        pageLength: 20,
+        lengthMenu: [10, 20, 25, 50, 75, 100, 200],
         dom:
-            '<"row"<"col-sm-2"l><"col-sm-10 d-flex justify-content-end"B>>' +
+            '<"row align-items-center mb-2"<"col-6"l><"col-6 text-end"B>>' +
             '<"row"<"col-sm-12"tr>>' +
             '<"row mt-2"<"col-sm-6"i><"col-sm-6 d-flex justify-content-end"p>>',
         buttons: [
             {
-                extend: "excelHtml5",
                 text: "Excel",
-                className: "btn btn-success btn-sm",
-                attr: {
-                    style: "margin-top: 25px;padding: 0 10px; font-size: 12px; line-height: 1; height: 30px;",
-                },
+                className: "btn btn-success btn-sm transfer-export-btn",
+                title: "Transfer Balance",
+                filename: "transfer_balance",
+                extension: ".xlsx",
                 exportOptions: {
-                    columns: ":not(:first-child)",
+                    columns: ":visible:not(:last-child)",
+                    format: exportBodyFormat,
+                },
+                action: function (e, dt, node, config) {
+                    if (!window.JSZip) {
+                        toastr.error("Excel library failed to load. Please refresh.");
+                        return;
+                    }
+                    $.fn.dataTable.Buttons.jszip(window.JSZip);
+                    const excel = $.fn.dataTable.ext.buttons.excelHtml5;
+                    excel.action.call(this, e, dt, node, $.extend({}, excel, config));
                 },
             },
             {
-                extend: "pdfHtml5",
                 text: "PDF",
-                className: "btn btn-danger btn-sm",
-                attr: {
-                    style: "margin-top: 25px;padding: 0 10px; font-size: 12px; line-height: 1; height: 30px;",
-                },
+                className: "btn btn-danger btn-sm transfer-export-btn",
+                title: "Transfer Balance",
+                filename: "transfer_balance",
+                extension: ".pdf",
                 exportOptions: {
-                    columns: ":not(:first-child)",
+                    columns: ":visible:not(:last-child)",
+                    format: exportBodyFormat,
+                },
+                action: function (e, dt, node, config) {
+                    if (!window.pdfMake) {
+                        toastr.error("PDF library failed to load. Please refresh.");
+                        return;
+                    }
+                    $.fn.dataTable.Buttons.pdfMake(window.pdfMake);
+                    const pdf = $.fn.dataTable.ext.buttons.pdfHtml5;
+                    pdf.action.call(this, e, dt, node, $.extend({}, pdf, config));
                 },
             },
         ],
@@ -258,6 +289,27 @@ if ($("#kt_table_transfer_balance").length) {
         table.draw();
     });
 }
+
+$(document).on("click", ".showTransferBalanceBtn", function () {
+    const $tr = $(this).closest("tr");
+    if (!table || !$tr.closest("#kt_table_transfer_balance").length) {
+        return;
+    }
+
+    const rowData = table.row($tr).data();
+    if (!rowData) {
+        return;
+    }
+
+    $("#modal_transfer_id").text(rowData.id ?? "");
+    $("#modal_from_user").html(rowData.from_user ?? "");
+    $("#modal_to_user").html(rowData.to_user ?? "");
+    $("#modal_amount").text(rowData.amount ?? "");
+    $("#modal_status").html(getTransferStatusBadgeHtml(rowData.status));
+    $("#modal_created_on").text(formatModalDate(rowData.created_at));
+
+    $("#showTransferDetailModal").modal("show");
+});
 
 // APPROVE BALANCE REQUEST START
 

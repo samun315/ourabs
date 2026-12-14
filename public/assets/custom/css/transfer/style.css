@@ -1,6 +1,102 @@
-/* Compact transfer balance tables (matches transaction history) */
+/* Compact transfer balance tables (matches sub-distributor transfer) */
 #kt_table_users_wrapper .table-responsive {
     overflow-x: visible;
+}
+
+#kt_table_transfer_balance {
+    width: 100% !important;
+    table-layout: auto;
+    border-collapse: collapse;
+    margin: 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+#kt_table_transfer_balance thead th,
+#kt_table_transfer_balance tbody td {
+    border: 1px solid #e5e7eb;
+    vertical-align: middle;
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+}
+
+#kt_table_transfer_balance tbody tr:last-child td {
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+#kt_table_transfer_balance thead th {
+    background: #f9fafb;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 10px 12px !important;
+}
+
+#kt_table_transfer_balance tbody td {
+    padding: 8px 12px !important;
+    font-size: 13px;
+    color: #1f2937;
+    background: #fff;
+}
+
+#kt_table_transfer_balance tbody td.user-cell {
+    white-space: normal !important;
+    line-height: 1.35;
+}
+
+#kt_table_transfer_balance .status-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    text-transform: uppercase;
+    white-space: nowrap !important;
+}
+
+#kt_table_transfer_balance .status-badge.transferred {
+    background: #4ade80;
+}
+
+#kt_table_transfer_balance .status-badge.cancelled,
+#kt_table_transfer_balance .status-badge.failed {
+    background: #ef4444;
+}
+
+#kt_table_transfer_balance .status-badge.pending {
+    background: #f59e0b;
+}
+
+#kt_table_transfer_balance_wrapper .dataTables_length,
+#kt_table_transfer_balance_wrapper .dataTables_info,
+#kt_table_transfer_balance_wrapper .dataTables_paginate {
+    font-size: 13px;
+}
+
+#kt_table_transfer_balance_wrapper .dt-buttons {
+    display: inline-flex !important;
+    flex-wrap: wrap;
+    gap: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+#kt_table_transfer_balance_wrapper .dt-button,
+#kt_table_transfer_balance_wrapper .transfer-export-btn {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    height: auto !important;
+    border: 0;
 }
 
 #kt_table_approve_transfer_balance {
@@ -100,15 +196,24 @@
 }
 
 @media (max-width: 991.98px) {
+    #kt_table_transfer_balance thead th,
+    #kt_table_transfer_balance tbody td,
     #kt_table_approve_transfer_balance thead th,
     #kt_table_approve_transfer_balance tbody td {
         padding: 6px 8px !important;
         font-size: 11px;
     }
 
+    #kt_table_transfer_balance .status-badge,
     #kt_table_approve_transfer_balance .status-badge {
         padding: 3px 8px;
         font-size: 10px;
+    }
+
+    #kt_table_transfer_balance .btn-show {
+        padding: 3px 8px;
+        font-size: 10px;
+        gap: 4px;
     }
 }
 
@@ -128,16 +233,25 @@
         -webkit-overflow-scrolling: touch;
     }
 
+    #kt_table_transfer_balance thead th,
+    #kt_table_transfer_balance tbody td,
     #kt_table_approve_transfer_balance thead th,
     #kt_table_approve_transfer_balance tbody td {
         padding: 5px 4px !important;
         font-size: 9px;
     }
 
+    #kt_table_transfer_balance tbody td.user-cell,
     #kt_table_approve_transfer_balance tbody td.user-cell {
         white-space: normal !important;
     }
 
+    #kt_table_transfer_balance .sorting:before,
+    #kt_table_transfer_balance .sorting:after,
+    #kt_table_transfer_balance .sorting_asc:before,
+    #kt_table_transfer_balance .sorting_asc:after,
+    #kt_table_transfer_balance .sorting_desc:before,
+    #kt_table_transfer_balance .sorting_desc:after,
     #kt_table_approve_transfer_balance .sorting:before,
     #kt_table_approve_transfer_balance .sorting:after,
     #kt_table_approve_transfer_balance .sorting_asc:before,
@@ -147,15 +261,141 @@
         display: none !important;
     }
 
+    #kt_table_transfer_balance .status-badge,
     #kt_table_approve_transfer_balance .status-badge {
         padding: 2px 6px;
         font-size: 8px;
     }
 
+    #kt_table_transfer_balance .btn-show {
+        padding: 2px 6px;
+        font-size: 8px;
+        gap: 3px;
+    }
+
+    #kt_table_transfer_balance_wrapper .dataTables_paginate,
     #kt_table_approve_transfer_balance_wrapper .dataTables_paginate {
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
         margin-top: 8px;
     }
+}
+
+/* Transfer list Show button + detail modal */
+#kt_table_transfer_balance .btn-show {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #fff;
+    background: #38bdf8;
+    border: none;
+    border-radius: 4px;
+    white-space: nowrap !important;
+}
+
+#kt_table_transfer_balance .btn-show:hover {
+    background: #0ea5e9;
+    color: #fff;
+}
+
+#showTransferDetailModal .modal-dialog {
+    max-width: 520px;
+    width: calc(100% - 24px);
+    margin: 12px auto;
+}
+
+.transfer-detail-modal {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.transfer-detail-modal .modal-header,
+.transfer-detail-modal .modal-body {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.transfer-detail-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #4b5563;
+    margin: 0;
+}
+
+.transfer-detail-info {
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.transfer-detail-row {
+    display: grid;
+    grid-template-columns: minmax(90px, 130px) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px 16px;
+    font-size: 14px;
+}
+
+.transfer-detail-row:nth-child(odd) {
+    background: #f3f6f9;
+}
+
+.transfer-detail-row:nth-child(even) {
+    background: #fff;
+}
+
+.transfer-detail-label {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.transfer-detail-value {
+    color: #111827;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.transfer-diamond-icon {
+    color: #60a5fa;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.transfer-detail-info .status-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.transfer-detail-info .status-badge.transferred {
+    background: #22c55e;
+}
+
+.transfer-detail-info .status-badge.cancelled,
+.transfer-detail-info .status-badge.failed {
+    background: #ef4444;
+}
+
+.transfer-detail-info .status-badge.pending {
+    background: #f59e0b;
 }
