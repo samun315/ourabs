@@ -19,3 +19,8 @@ Route::group(['prefix' => 'total-diamonds', 'as' => 'total.diamond.'], function 
 Route::group(['prefix' => 'transfer', 'as' => 'transfer.'], function () {
     Route::get('/', [TransactionHistoryController::class, 'getTransfer'])->name('index');
 });
+
+// route report.sub-distributor.balance.index
+Route::group(['prefix' => 'sub-distributor-balance', 'as' => 'sub-distributor.balance.'], function () {
+    Route::get('/', [TransactionHistoryController::class, 'subDistributorBalance'])->name('index');
+});

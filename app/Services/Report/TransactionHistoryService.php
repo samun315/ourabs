@@ -5,6 +5,7 @@ namespace App\Services\Report;
 use App\Models\Marchant\EndUserBalance;
 use App\Models\Payment\Account;
 use App\Models\Report\TransactionHistory;
+use App\Models\User;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,6 +94,38 @@ class TransactionHistoryService
         return Datatables::of($query)
             ->addIndexColumn()
             ->orderColumn('created_date', 'created_date $1')
+            ->make(true);
+    }
+
+    public function getSubDistributorBalanceList(Request $request): JsonResponse
+    {
+        $searchKeyword = $request->input('search');
+        if (is_array($searchKeyword)) {
+            $searchKeyword = $searchKeyword['value'] ?? '';
+        }
+
+        $subDistributorRoleId = (int) config('dashboard.sub_distributor_role_id', 3);
+        $distributorId = Auth::id() ?: loggedInUserId();
+
+        $query = User::query()
+            ->leftJoin('accounts', 'accounts.user_id', '=', 'users.id')
+            ->where('users.role_id', $subDistributorRoleId)
+            ->where('users.created_by', $distributorId)
+            ->when($searchKeyword !== null && $searchKeyword !== '', function ($query) use ($searchKeyword) {
+                $query->where('users.full_name', 'like', "%{$searchKeyword}%");
+            })
+            ->select(
+                'users.id',
+                'users.full_name',
+                'accounts.current_balance'
+            )
+            ->orderBy('users.full_name');
+
+        return Datatables::of($query)
+            ->addIndexColumn()
+            ->editColumn('current_balance', function ($row) {
+                return $row->current_balance ?? 0;
+            })
             ->make(true);
     }
 }

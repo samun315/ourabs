@@ -50,4 +50,15 @@ class TransactionHistoryController extends Controller
         
         return view('report.transfer.index');
     }
+
+    public function subDistributorBalance(Request $request): View|JsonResponse
+    {
+        Gate::authorize('report.sub-distributor.balance.index');
+
+        if ($request->ajax()) {
+            return $this->transactionHistoryService->getSubDistributorBalanceList($request);
+        }
+
+        return view('report.subDistributorBalance.index');
+    }
 }
