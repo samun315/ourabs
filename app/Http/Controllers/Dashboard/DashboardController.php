@@ -13,6 +13,8 @@ use App\Models\Marchant\BalanceRequest;
 use App\Models\Marchant\EndUserBalance;
 use App\Models\Marchant\RequestWhitelist;
 use App\Models\Payment\Account;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
@@ -38,6 +40,48 @@ class DashboardController extends Controller
             ->whereDate('created_at', now()->toDateString()) // Ensures 'Y-m-d' format
             ->sum('amount');
 
+        $data['transferred_today'] = $this->getTransferredTodaySum();
+
         return view('dashboard.index', $data);
+    }
+
+    private function getTransferredTodaySum(): float|int
+    {
+        $roleId = (int) (Auth::user()->role_id ?? 0);
+        $distributorRoleId = (int) config('dashboard.distributor_role_id');
+        $subDistributorRoleId = (int) config('dashboard.sub_distributor_role_id');
+
+        if (! in_array($roleId, [$distributorRoleId, $subDistributorRoleId], true)) {
+            return 0;
+        }
+
+        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
+        $startTime = config('dashboard.transferred_today_start', '22:00:01');
+        $endTime = config('dashboard.transferred_today_end', '09:59:59');
+
+        // Build window in business TZ, then format in app TZ to match stored created_at
+        $appTimezone = config('app.timezone', 'UTC');
+        $start = Carbon::yesterday($timezone)
+            ->setTimeFromTimeString($startTime)
+            ->timezone($appTimezone)
+            ->format('Y-m-d H:i:s');
+        $end = Carbon::today($timezone)
+            ->setTimeFromTimeString($endTime)
+            ->timezone($appTimezone)
+            ->format('Y-m-d H:i:s');
+
+        if ($roleId === $distributorRoleId) {
+            return (float) BalanceRequest::query()
+                ->where('created_by', loggedInUserId())
+                ->where('status', 'Transferred')
+                ->whereBetween('created_at', [$start, $end])
+                ->sum('amount');
+        }
+
+        return (float) EndUserBalance::query()
+            ->where('created_by', loggedInUserId())
+            ->where('status', 'Transferred')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
     }
 }

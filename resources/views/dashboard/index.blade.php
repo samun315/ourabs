@@ -270,6 +270,18 @@
                         <div class="row mt-5 mb-10 justify-content-center">
                             <div class="col-md-4 mb-4">
                                 <a href="{{ route('marchant.sub-distributor.balance.request.index') }}"
+                                    class="card text-center bg-primary text-white py-8 shadow-lg">
+                                    <i class="fas fa-gem fa-2x text-white"></i>
+                                    <h5 class="mt-2">Transferred Today</h5>
+                                    <h4 class="fw-bolder mt-2 mb-0">{{ $transferred_today ?? 0 }}</h4>
+                                </a>
+                            </div>
+                        </div>
+                        <!--end::Container-->
+                        <!-- Buttons Section -->
+                        <div class="row mt-5 mb-10 justify-content-center">
+                            <div class="col-md-4 mb-4">
+                                <a href="{{ route('marchant.sub-distributor.balance.request.index') }}"
                                     class="card text-center bg-info text-white py-8 shadow-lg">
                                     <i class="fas fa-gift fa-2x text-white"></i>
                                     <h5 class="mt-2">Send Diamond to End User</h5>
@@ -340,6 +352,14 @@
                         </div>
                         <!-- Buttons Section -->
                         <div class="row mt-5 mb-10 justify-content-center">
+                            <div class="col-md-4 mb-4">
+                                <a href="{{ route('marchant.sub-distributor.balance.request.index') }}"
+                                    class="card text-center bg-primary text-white py-8 shadow-lg">
+                                    <i class="fas fa-gem fa-2x text-white"></i>
+                                    <h5 class="mt-2">Transferred Today</h5>
+                                    <h4 class="fw-bolder mt-2 mb-0">{{ $transferred_today ?? 0 }}</h4>
+                                </a>
+                            </div>
                             <div class="col-md-4 mb-4">
                                 <a href="{{ route('marchant.sub-distributor.balance.request.index') }}"
                                     class="card text-center bg-info text-white py-8 shadow-lg">
