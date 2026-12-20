@@ -13,6 +13,7 @@ use App\Models\Marchant\BalanceRequest;
 use App\Models\Marchant\EndUserBalance;
 use App\Models\Marchant\RequestWhitelist;
 use App\Models\Payment\Account;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,10 @@ class DashboardController extends Controller
         $data['user_order'] = OrderBalance::query()->where('ordered_by', loggedInUserId())->count();
         $data['user_diamond'] = Account::query()->where('user_id', loggedInUserId())->first(['current_balance']);
         $data['user_request'] = BalanceRequest::query()->where('created_by', loggedInUserId())->count();
+        $data['team_seller_count'] = User::query()
+            ->where('role_id', (int) config('dashboard.sub_distributor_role_id', 3))
+            ->where('created_by', loggedInUserId())
+            ->count();
 
         $data['total_balance'] = Account::query()->sum('current_balance');
 

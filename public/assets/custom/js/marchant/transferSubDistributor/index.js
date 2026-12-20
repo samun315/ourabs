@@ -473,6 +473,23 @@ function updateTransferBalanceStatus(status, id) {
     );
 }
 
+$(function () {
+    const params = new URLSearchParams(window.location.search);
+    const transferTo = params.get("transfer_to");
+    const $select = $("#kt_transfer_to_user");
+
+    if (!transferTo || !$select.length) {
+        return;
+    }
+
+    if (!$select.find("option[value='" + transferTo.replace(/'/g, "") + "']").length) {
+        return;
+    }
+
+    openModal();
+    $select.val(transferTo).trigger("change");
+});
+
 $("#kt_amount").on("keyup",function(){
     let currentBalance = parseFloat($("#kt_current_balance").val()) || 0;
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\TeamSellerController;
 use App\Http\Controllers\User\UserController;
 use App\Models\Marchant\EndUserBalance;
 use Illuminate\Support\Facades\Mail;
@@ -59,5 +60,7 @@ Route::middleware(['web'])->group(function () {
     Route::middleware(['preventBackHistory', 'user'])->group(function () {
         Route::get('logout', [LoginController::class, 'logout'])->name('user.logout');
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('dashboard/team-sellers', [TeamSellerController::class, 'index'])->name('dashboard.team-sellers');
+        Route::get('dashboard/team-sellers/{seller}/history', [TeamSellerController::class, 'history'])->whereNumber('seller')->name('dashboard.team-sellers.history');
     });
 });
