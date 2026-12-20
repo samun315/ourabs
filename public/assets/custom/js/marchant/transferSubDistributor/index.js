@@ -27,40 +27,93 @@ if (selectedForm.length) {
 
         if (!validate.valid()) return;
 
-        loader(selectedForm, true);
+        const userId = $("#kt_transfer_to_user").val();
+        const email = $.trim($("#kt_transfer_to_user option:selected").text());
+        const amount = $.trim($("#kt_amount").val());
 
-        let formData = new FormData($("form#submitForm")[0]);
-
-        // Setup CSRF token
-        setCSRFToken();
-
-        $(".error").remove();
-
-        let transferId = $("#kt_transfer_balance_id").val();
-        let url = "";
-        if (transferId) {
-            url = BASE_URL + "/sub-distributor/transfer/balance/update/" + transferId;
-            formData.append("_method", "PUT");
-        } else {
-            url = BASE_URL + "/sub-distributor/transfer/balance/store";
+        if (!userId || !email) {
+            toastr.error("Select a transferee email.");
+            return;
         }
 
-        $.ajax({
-            url: url,
-            data: formData,
-            type: "POST", // Always use POST for FormData, append _method for PUT
-            cache: false,
-            contentType: false,
-            processData: false,
-            success: handleSuccessWithModal,
-            error: handleError,
-        });
+        if (amount === "" || Number(amount) <= 0) {
+            toastr.error("Enter an amount.");
+            return;
+        }
+
+        $("#transferConfirmEmail").text(email);
+        $("#transferConfirmAmount").text(amount);
+        $("#transferConfirmModal").removeAttr("hidden");
     });
+
+    $("#transferConfirmSubmit").on("click", function () {
+        $("#transferConfirmModal").attr("hidden", "hidden");
+        submitTransferRequest();
+    });
+
+    $("#transferConfirmCancel, #transferConfirmBackdrop").on("click", function () {
+        $("#transferConfirmModal").attr("hidden", "hidden");
+    });
+}
+
+function submitTransferRequest() {
+    loader(selectedForm, true);
+
+    let formData = new FormData($("form#submitForm")[0]);
+
+    setCSRFToken();
+
+    $(".error").remove();
+
+    let transferId = $("#kt_transfer_balance_id").val();
+    let url = "";
+    if (transferId) {
+        url = BASE_URL + "/sub-distributor/transfer/balance/update/" + transferId;
+        formData.append("_method", "PUT");
+    } else {
+        url = BASE_URL + "/sub-distributor/transfer/balance/store";
+    }
+
+    $.ajax({
+        url: url,
+        data: formData,
+        type: "POST",
+        cache: false,
+        contentType: false,
+        processData: false,
+        success: handleSuccessWithModal,
+        error: handleError,
+    });
+}
+
+function presetTransferTo() {
+    const params = new URLSearchParams(window.location.search);
+    const transferTo = params.get("transfer_to");
+    const $select = $("#kt_transfer_to_user");
+
+    if (!transferTo || !$select.length) {
+        return "";
+    }
+
+    if (!$select.find("option[value='" + transferTo.replace(/'/g, "") + "']").length) {
+        return "";
+    }
+
+    return transferTo;
 }
 
 function formReset() {
     $("#submitForm").trigger("reset");
+    const transferTo = presetTransferTo();
+
+    if (transferTo) {
+        $("#kt_transfer_to_user").val(transferTo).trigger("change");
+        $("#transferToField").addClass("d-none");
+        return;
+    }
+
     $("#kt_transfer_to_user").val("").trigger("change");
+    $("#transferToField").removeClass("d-none");
 }
 
 function openModal() {
@@ -474,20 +527,11 @@ function updateTransferBalanceStatus(status, id) {
 }
 
 $(function () {
-    const params = new URLSearchParams(window.location.search);
-    const transferTo = params.get("transfer_to");
-    const $select = $("#kt_transfer_to_user");
-
-    if (!transferTo || !$select.length) {
-        return;
-    }
-
-    if (!$select.find("option[value='" + transferTo.replace(/'/g, "") + "']").length) {
+    if (!presetTransferTo()) {
         return;
     }
 
     openModal();
-    $select.val(transferTo).trigger("change");
 });
 
 $("#kt_amount").on("keyup",function(){

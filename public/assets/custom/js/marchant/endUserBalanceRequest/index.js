@@ -463,6 +463,21 @@ $(".amount").on("change",function(){
 });
 
 
+const transferSuccessModal = document.getElementById("transferSuccessModal");
+if (transferSuccessModal) {
+    const closeTransferSuccess = function () {
+        transferSuccessModal.hidden = true;
+    };
+
+    document.getElementById("transferSuccessClose").addEventListener("click", closeTransferSuccess);
+    document.getElementById("transferSuccessBackdrop").addEventListener("click", closeTransferSuccess);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !transferSuccessModal.hidden) {
+            closeTransferSuccess();
+        }
+    });
+}
+
 const imoIdInput = document.getElementById("kt_imo_id");
 if (imoIdInput) {
     imoIdInput.addEventListener("keypress", function (event) {

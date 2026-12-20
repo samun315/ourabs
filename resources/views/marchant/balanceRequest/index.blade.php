@@ -3,8 +3,8 @@
 @section('content')
     <x-toolbar-component title="Balance Request List" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'Balance Request List', 'active' => true],
+        // ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'Balance Request List', 'active' => true],
     ]" modalTarget="openBalanceRequestModal"
         actionIcon="fas fa-plus-circle" actionLabel="Create" />
     <div class="post d-flex flex-column-fluid" id="kt_post">

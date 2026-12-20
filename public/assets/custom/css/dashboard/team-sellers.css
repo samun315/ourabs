@@ -53,22 +53,19 @@
     color: #1a1d26;
 }
 
-.team-seller__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 4px;
+.team-seller__phone,
+.team-seller__balance {
+    margin: 2px 0 0;
     font-size: 13px;
+    line-height: 1.3;
     color: #8b919a;
 }
 
 .team-seller__balance {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
     color: #6b7280;
-    white-space: nowrap;
 }
 
 .team-seller__balance svg {
@@ -83,7 +80,9 @@
 }
 
 .team-seller__stat {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
     font-size: 14px;
     line-height: 1.4;
     color: #222733;
@@ -176,10 +175,6 @@
 
     .team-seller__name {
         font-size: 15px;
-    }
-
-    .team-seller__meta {
-        flex-wrap: wrap;
     }
 
     .team-seller__history,

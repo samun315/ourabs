@@ -2,113 +2,146 @@
 @section('title', 'Add End User Balance')
 @section('page_css')
     <link
-        href="{{ asset('assets/custom/css/endUserBalanceRequest/style.css') }}?v={{ filemtime(public_path('assets/custom/css/endUserBalanceRequest/style.css')) }}"
+        href="{{ asset('assets/custom/css/endUserBalanceRequest/create.css') }}?v={{ filemtime(public_path('assets/custom/css/endUserBalanceRequest/create.css')) }}"
         rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
+    @php
+        $packages = collect($diamonds ?? [])->sortBy(fn ($diamond) => (float) $diamond->amount)->values();
+        $balance = (float) ($account?->current_balance ?? 0);
+        $balanceLabel = abs($balance - round($balance)) < 0.00001
+            ? number_format($balance, 0)
+            : number_format($balance, 2);
+        $toneCount = 10;
+    @endphp
+
     <x-toolbar-component title="Add End User Balance" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'User Balance Request', 'url' => 'javascript:void(0)'],
-        ['label' => 'Add End User Balance', 'active' => true],
     ]"
         actionUrl="{{ route('marchant.sub-distributor.balance.request.index') }}" actionIcon="fas fa-table"
         actionLabel="Balance list" />
+
     <div class="post d-flex flex-column-fluid" id="kt_post">
-        <!--begin::Container-->
         <div id="kt_content_container" class="container-fluid">
-            <!--begin::Card-->
-            <div class="card">
-                <!--begin::Card body-->
-                <div class="card-body py-4">
-                    @include('message')
-                    <form method="POST" action="{{ route('marchant.sub-distributor.balance.request.store') }}"
-                        enctype="multipart/form-data">
-                        @csrf
+            @include('message')
+            <form method="POST" id="giftForm" class="gift-sheet"
+                action="{{ route('marchant.sub-distributor.balance.request.store') }}"
+                data-balance="{{ $balance }}"
+                data-old-amount="{{ old('amount') }}">
+                @csrf
+                <input type="hidden" name="current_balance" id="kt_current_balance" value="{{ $balance }}">
+                <input type="hidden" name="amount" id="diamond_amount" value="{{ old('amount', $packages->first()->amount ?? 10) }}">
 
-                        <input type="text" hidden name="current_balance" id="kt_current_balance"
-                            value="{{ $account?->current_balance }}">
-
-                        <div class="row">
-                            <div class="col-md-6 fv-row mb-5">
-                                <label class="required fs-5 fw-bold mb-2">imo ID or phone number starting with
-                                    +</label>
-                                {{-- <input type="text" name="imo_id" id="kt_imo_id"
-                                    class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
-                                    placeholder="Enter IMO Id" autocomplete="off" oninput="this.value = this.value.replace(/[^0-9]/g, '')" pattern="[0-9]*" inputmode="numeric" required /> --}}
-                                <input type="text" name="imo_id" id="kt_imo_id"
-                                    class="form-control form-control-solid imo_id bg-gradient @error('imo_id') is-invalid @enderror"
-                                    placeholder="e.g.123456789 or +880XXXXXXXXXX" autocomplete="off"
-                                    oninput="this.value = this.value.replace(/[^0-9+]/g, '')"
-                                    pattern="(?:\+[1-9][0-9]{7,14}|(?!01)[0-9]{2,15})"
-                                    title="Enter a valid IMO ID (digits only) or phone number (+880XXXXXXXXXX)" required />
-                                @error('imo_id')
-                                    <span class="text-danger mt-2">{{ $message }}</span>
-                                @enderror
-                            </div>
-                            {{-- <div class="col-md-6 fv-row mb-5">
-                                <label class="fs-5 fw-bold mb-2">Phone Number</label>
-                                <input type="text" name="phone_number" id="kt_phone_number"
-                                    class="form-control form-control-solid phone_number bg-gradient @error('phone_number') is-invalid @enderror"
-                                    placeholder="Enter Phone Number" autocomplete="off" />
-                                @error('phone_number')
-                                    <span class="text-danger mt-2">{{ $message }}</span>
-                                @enderror
-                            </div> --}}
-                            <div class="col-md-12">
-                                <label class="required fs-5 fw-bold mb-2">Diamonds</label>
-                                <div class="row">
-                                    <div class="col-md-6 fv-row">
-                                        <input type="number"
-                                            class="form-control form-control-solid @error('amount') is-invalid @enderror"
-                                            name="amount" id="diamond_amount" min="10" max="40000" required
-                                            placeholder="Enter Amount (Min 10, Max 40000)">
-                                        @error('amount')
-                                            <span class="text-danger mt-2">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    {{-- @foreach ($diamonds as $diamond)
-                                        <div class="col-md-6 fv-row">
-                                            <label class="diamond-option text-left"
-                                                for="diamond_amount_{{ $diamond->diamond_amount_id }}">
-                                                <input type="radio" class="amount" name="amount"
-                                                    value="{{ $diamond->amount }}"
-                                                    id="diamond_amount_{{ $diamond->diamond_amount_id }}" hidden>
-                                                <div class="diamond-box">
-                                                    <span class="diamond-text">{{ strtoupper($diamond->amount) }}
-                                                        Diamond</span>
-                                                    <span class="checkmark">&#10004;</span>
-                                                </div>
-                                            </label>
-                                        </div>
-                                    @endforeach --}}
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-9 fv-row mb-5"></div>
-                                <div class="col-md-3 fv-row mb-5 d-grid">
-                                    <button type="submit" class="btn btn-primary me-5">Confirm</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-
+                <label class="gift-label" for="kt_imo_id">ID or Phone <span class="gift-label__mark">*</span></label>
+                <div class="gift-recipient" id="giftRecipient">
+                    <input type="text" name="imo_id" id="kt_imo_id" class="gift-recipient__input"
+                        value="{{ old('imo_id') }}" placeholder="e.g. 123456789 or +880XXXXXXXXXX"
+                        autocomplete="off" inputmode="text"
+                        pattern="(?:\+[1-9][0-9]{7,14}|(?!01)[0-9]{2,15})"
+                        title="Enter a valid IMO ID (digits only) or phone number (+880XXXXXXXXXX)">
+                    @error('imo_id')
+                        <span class="gift-recipient__error">{{ $message }}</span>
+                    @enderror
                 </div>
-                <!--end::Card body-->
+
+                <div class="gift-section">
+                    <label class="gift-label">Select a Gift <span class="gift-label__mark">*</span></label>
+                    <div class="gift-grid">
+                        @forelse ($packages as $package)
+                            @php
+                                $packageAmount = (float) $package->amount;
+                                $packageLabel = abs($packageAmount - round($packageAmount)) < 0.00001
+                                    ? number_format($packageAmount, 0)
+                                    : number_format($packageAmount, 2);
+                            @endphp
+                            <button type="button"
+                                class="gift-card {{ $loop->first ? 'gift-card--selected' : '' }} {{ $loop->index > 8 ? 'gift-card--extra' : '' }}"
+                                data-amount="{{ $packageAmount }}"
+                                @if ($loop->index > 8) hidden @endif>
+                                <span class="gift-card__art gift-card__art--{{ $loop->index % $toneCount }}">
+                                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="currentColor"/>
+                                        <path d="M7 6h18L16 13 7 6z" fill="#fff" opacity=".55"/>
+                                    </svg>
+                                </span>
+                                <span class="gift-card__amount">
+                                    <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
+                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
+                                    </svg>
+                                    {{ $packageLabel }}
+                                </span>
+                                <span class="gift-card__price">
+                                    Price
+                                    <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
+                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
+                                    </svg>
+                                    {{ $packageLabel }}
+                                </span>
+                            </button>
+                        @empty
+                            <p class="gift-recipient__error">No diamond packages are available.</p>
+                        @endforelse
+                    </div>
+                    <button type="button" class="gift-more" id="giftMore" data-open="false"
+                        @if ($packages->count() <= 9) hidden @endif>More</button>
+                    @error('amount')
+                        <span class="gift-recipient__error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="gift-dock">
+                    <div class="gift-qty">
+                        <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+                        <input type="text" id="qtyValue" inputmode="numeric" autocomplete="off"
+                            value="{{ (int) old('amount', $packages->first()->amount ?? 10) }}"
+                            aria-label="Quantity">
+                        <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+                    </div>
+                    <div class="gift-dock__summary">
+                        <div class="gift-dock__price">
+                            Price
+                            <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
+                                <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
+                            </svg>
+                            <strong id="priceValue">0</strong>
+                        </div>
+                        <div class="gift-dock__balance">
+                            Balance
+                            <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
+                                <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
+                            </svg>
+                            <span>{{ $balanceLabel }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="gift-confirm" id="giftOpenConfirm">Confirm</button>
+                </div>
+            </form>
+
+            <div class="gift-modal" id="giftModal" hidden>
+                <div class="gift-modal__backdrop" id="giftModalBackdrop"></div>
+                <div class="gift-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle">
+                    <h2 class="gift-modal__title" id="giftModalTitle">Transfer Confirmation</h2>
+                    <p class="gift-modal__label">Transfer Amount</p>
+                    <p class="gift-modal__amount">
+                        <svg viewBox="0 0 32 32" aria-hidden="true">
+                            <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
+                            <path d="M7 6h18L16 13 7 6z" fill="#fff6d8"/>
+                        </svg>
+                        <strong id="giftModalAmount">0</strong>
+                    </p>
+                    <p class="gift-modal__id">ID: <span id="giftModalId"></span></p>
+                    <div class="gift-modal__actions">
+                        <button type="button" class="gift-modal__cancel" id="giftModalCancel">Cancel</button>
+                        <button type="button" class="gift-modal__ok" id="giftModalConfirm">Confirm</button>
+                    </div>
+                </div>
             </div>
-            <!--end::Card-->
         </div>
-        <!--end::Container-->
     </div>
 @endsection
 
 @section('page_script')
-
-    <!-- begin::Page Custom Stylesheets(used by this page) -->
     <script
-        src="{{ asset('assets/custom/js/marchant/endUserBalanceRequest/index.js') }}?v={{ filemtime(public_path('assets/custom/js/marchant/endUserBalanceRequest/index.js')) }}">
+        src="{{ asset('assets/custom/js/marchant/endUserBalanceRequest/create.js') }}?v={{ filemtime(public_path('assets/custom/js/marchant/endUserBalanceRequest/create.js')) }}">
     </script>
-    <!--end::Page Custom Stylesheets(used by this page)-->
-
 @endsection

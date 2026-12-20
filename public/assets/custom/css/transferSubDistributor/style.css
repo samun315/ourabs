@@ -1,3 +1,109 @@
+.transfer-confirm[hidden] {
+    display: none;
+}
+
+.transfer-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.transfer-confirm__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.45);
+}
+
+.transfer-confirm__dialog {
+    position: relative;
+    width: min(100%, 340px);
+    padding: 22px 18px 16px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(16, 24, 40, 0.18);
+    text-align: center;
+}
+
+.transfer-confirm__title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2430;
+}
+
+.transfer-confirm__label {
+    margin: 16px 0 4px;
+    color: #667085;
+    font-size: 14px;
+}
+
+.transfer-confirm__amount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    color: #f5a524;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.transfer-confirm__amount svg {
+    width: 26px;
+    height: 26px;
+}
+
+.transfer-confirm__email {
+    margin: 16px 0 0;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.transfer-confirm__actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.transfer-confirm__cancel,
+.transfer-confirm__ok {
+    flex: 1;
+    height: 42px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.transfer-confirm__cancel {
+    border: 1px solid #d9dee7;
+    background: #ffffff;
+    color: #344054;
+}
+
+.transfer-confirm__ok {
+    border: 0;
+    background: #ffe14a;
+    color: #1f2430;
+}
+
+.transfer-confirm__ok:hover {
+    background: #ffd60a;
+}
+
+.transfer-confirm__cancel:focus-visible,
+.transfer-confirm__ok:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
 /* Compact transfer balance table (matches end-user balance request) */
 #kt_table_users_wrapper .table-responsive {
     overflow-x: visible;

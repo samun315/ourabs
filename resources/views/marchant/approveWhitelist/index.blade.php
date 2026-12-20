@@ -7,8 +7,8 @@
 @section('content')
     <x-toolbar-component title="All Requests WhiteList" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'All Requests WhiteList', 'active' => true],
+        // ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'All Requests WhiteList', 'active' => true],
     ]"/>
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <!--begin::Container-->

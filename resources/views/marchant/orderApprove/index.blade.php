@@ -13,8 +13,8 @@
 @section('content')
     <x-toolbar-component title="Order Approval List" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'Order Approval List', 'active' => true],
+        // ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'Order Approval List', 'active' => true],
     ]" />
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <!--begin::Container-->

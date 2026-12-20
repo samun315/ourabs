@@ -5,11 +5,11 @@
         {{ Sri::html('assets/custom/css/endUserBalanceRequest/style.css') }} rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
-    <x-toolbar-component title="End User Balance Request List" :breadcrumbs="[
+    <x-toolbar-component title="Diamond Transfer List" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'User Balance Request', 'url' => route('marchant.sub-distributor.balance.request.index')],
-        ['label' => 'End User Balance Request List', 'active' => true],
+        //['label' => 'Order Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'User Balance Request', 'url' => route('marchant.sub-distributor.balance.request.index')],
+        // ['label' => 'Diamond Transfer List', 'active' => true],
     ]" actionUrl="{{ route('marchant.sub-distributor.balance.request.create') }}"
         actionIcon="fas fa-plus-circle" actionLabel="Create" />
     <div class="post d-flex flex-column-fluid" id="kt_post">
@@ -43,7 +43,9 @@
                 <!--end::Card header-->
                 <!--begin::Card body-->
                 <div class="card-body pt-3 pb-4">
-                    @include('message')
+                    @if (!session('end_user_transfer'))
+                        @include('message')
+                    @endif
                     <!--begin::Table-->
                     <div id="kt_table_users_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
                         <div class="table-responsive">
@@ -79,6 +81,57 @@
             </div>
             <!--end::Card-->
             @include('marchant.endUserBalanceRequest.modal.showBalanceModal')
+            @if ($receipt = session('end_user_transfer'))
+                <div class="transfer-success" id="transferSuccessModal">
+                    <div class="transfer-success__backdrop" id="transferSuccessBackdrop"></div>
+                    <div class="transfer-success__dialog" role="dialog" aria-modal="true" aria-labelledby="transferSuccessTitle">
+                        <div class="transfer-success__mark" aria-hidden="true">
+                            <svg viewBox="0 0 48 48">
+                                <circle cx="24" cy="24" r="20" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                                <path d="M15 24.5l6 6 12-13" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="transfer-success__title" id="transferSuccessTitle">Successful</h2>
+                        <dl class="transfer-success__rows">
+                            <div>
+                                <dt>Gift recipient</dt>
+                                <dd>{{ $receipt['recipient'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Gift value</dt>
+                                <dd>
+                                    <svg class="transfer-success__gem" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#7c8ea3"/></svg>
+                                    {{ $receipt['amount'] }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Quantity</dt>
+                                <dd>×1</dd>
+                            </div>
+                            <div>
+                                <dt>Gift agent</dt>
+                                <dd>{{ $receipt['agent'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Sent</dt>
+                                <dd>{{ $receipt['sent'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Total</dt>
+                                <dd>
+                                    <svg class="transfer-success__gem" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#7c8ea3"/></svg>
+                                    {{ $receipt['amount'] }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Status</dt>
+                                <dd>{{ $receipt['status'] }}</dd>
+                            </div>
+                        </dl>
+                        <button type="button" class="transfer-success__close" id="transferSuccessClose">Done</button>
+                    </div>
+                </div>
+            @endif
         </div>
         <!--end::Container-->
     </div>

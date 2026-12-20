@@ -7,9 +7,9 @@
 @section('content')
     <x-toolbar-component title="Add Balance" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'Order', 'url' => 'javascript:void(0)'],
-        ['label' => 'Add Balance', 'active' => true],
+        // ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'Order', 'url' => 'javascript:void(0)'],
+        // ['label' => 'Add Balance', 'active' => true],
     ]" actionUrl="{{ route('marchant.order.balance.index') }}"
         actionIcon="fas fa-table" actionLabel="Order list" />
     <div class="post d-flex flex-column-fluid" id="kt_post">

@@ -107,7 +107,7 @@ a.abs-dash__amount-row:hover .abs-dash__amount {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin-top: 18px;
+    margin-bottom: 16px;
 }
 
 .abs-dash__avatar {
@@ -247,6 +247,130 @@ a.abs-dash__amount-row:hover .abs-dash__amount {
     font-variant-numeric: tabular-nums;
 }
 
+.abs-dash__orders-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 4px 10px;
+}
+
+.abs-dash__orders-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2430;
+}
+
+.abs-dash__orders-head a {
+    color: #3b82f6;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.abs-dash__orders-head a:hover {
+    color: #1d4ed8;
+}
+
+.abs-dash__orders .card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.abs-dash__orders .card-body {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.abs-dash__orders-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.abs-dash__orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.abs-dash__orders-table thead th,
+.abs-dash__orders-table tbody td {
+    border: 1px solid #e5e7eb;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.abs-dash__orders-table thead th {
+    background: #f9fafb;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+}
+
+.abs-dash__orders-table tbody td {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #1f2937;
+    background: #fff;
+    font-weight: 400;
+}
+
+.abs-dash__orders-table .status-badge {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.abs-dash__orders-table .status-badge.paid {
+    background: #4ade80;
+}
+
+.abs-dash__orders-table .status-badge.cancelled,
+.abs-dash__orders-table .status-badge.failed {
+    background: #ef4444;
+}
+
+.abs-dash__orders-table .status-badge.pending {
+    background: #f59e0b;
+}
+
+.abs-dash__orders-table .btn-show {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #fff;
+    background: #38bdf8;
+    border: none;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.abs-dash__orders-table .btn-show:hover {
+    background: #0ea5e9;
+    color: #fff;
+}
+
+.abs-dash #uploaded_photo {
+    width: 100%;
+    max-height: 250px;
+}
+
 .abs-dash__table-scroll {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -367,6 +491,28 @@ body:has(.abs-dash) #kt_aside .menu.menu-state-title-primary .menu-item .menu-li
     .abs-dash__table td {
         padding: 12px 6px;
         font-size: 12px;
+    }
+
+    .abs-dash__orders .card-body {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .abs-dash__orders-table thead th,
+    .abs-dash__orders-table tbody td {
+        padding: 5px 4px;
+        font-size: 9px;
+    }
+
+    .abs-dash__orders-table .status-badge {
+        padding: 2px 6px;
+        font-size: 8px;
+    }
+
+    .abs-dash__orders-table .btn-show {
+        padding: 2px 6px;
+        font-size: 8px;
+        gap: 3px;
     }
 }
 

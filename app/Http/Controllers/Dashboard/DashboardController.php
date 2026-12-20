@@ -46,6 +46,11 @@ class DashboardController extends Controller
             ->sum('amount');
 
         $data['transferred_today'] = $this->getTransferredTodaySum();
+        $data['recent_orders'] = OrderBalance::query()
+            ->where('created_by', loggedInUserId())
+            ->latest()
+            ->limit(10)
+            ->get(['id', 'amount', 'diamond_quantity', 'status', 'created_at']);
 
         return view('dashboard.index', $data);
     }

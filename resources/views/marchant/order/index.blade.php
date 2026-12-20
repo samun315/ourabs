@@ -13,8 +13,8 @@
 @section('content')
     <x-toolbar-component title="Order List" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'Order List', 'active' => true],
+        // ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'Order List', 'active' => true],
     ]" actionUrl="{{ route('marchant.order.balance.create') }}"
         actionIcon="fas fa-plus-circle" actionLabel="Add Balance" />
     <div class="post d-flex flex-column-fluid" id="kt_post">

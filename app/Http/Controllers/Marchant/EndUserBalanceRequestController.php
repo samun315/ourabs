@@ -61,10 +61,25 @@ class EndUserBalanceRequestController extends Controller
             // Create order here
             $storeUserInfo = $this->endUserBalanceRequestService->storeBalance($request->fields());
 
-            return to_route('marchant.sub-distributor.balance.request.index')->with(
-                'success',
-                'Balance Stored successfully.'
-            );
+            $amount = (float) $storeUserInfo->amount;
+            $amountLabel = abs($amount - round($amount)) < 0.00001
+                ? number_format($amount, 0)
+                : number_format($amount, 2);
+            $sentAt = $storeUserInfo->created_at
+                ? \Carbon\Carbon::parse($storeUserInfo->created_at)
+                    ->timezone(config('dashboard.transferred_today_timezone', 'Asia/Dhaka'))
+                    ->format('Y-m-d')
+                : now(config('dashboard.transferred_today_timezone', 'Asia/Dhaka'))->format('Y-m-d');
+
+            return to_route('marchant.sub-distributor.balance.request.index')
+                ->with('success', 'Balance Stored successfully.')
+                ->with('end_user_transfer', [
+                    'recipient' => $storeUserInfo->imo_id,
+                    'amount' => $amountLabel,
+                    'agent' => Auth::user()->full_name,
+                    'sent' => $sentAt,
+                    'status' => $storeUserInfo->status,
+                ]);
         } catch (Exception $exception) {
             return back()->with('error', $exception->getMessage());
         }

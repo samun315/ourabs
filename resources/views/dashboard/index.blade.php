@@ -30,7 +30,10 @@
         $diamondBalance = $formatDiamond($user_diamond->current_balance ?? 0);
     @endphp
 
-    <x-toolbar-component title="Dashboard" :breadcrumbs="[['label' => 'Home', 'url' => route('dashboard')], ['label' => 'Dashboard', 'active' => true]]" />
+    <x-toolbar-component title="Dashboard" :breadcrumbs="[
+        ['label' => 'Home', 'url' => route('dashboard')],
+        //['label' => 'Dashboard', 'active' => true]
+        ]" />
 
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-fluid">
@@ -45,7 +48,7 @@
                                 'icon' => 'fas fa-gem',
                                 'tone' => 'gold',
                                 'label' => 'Total Balance',
-                                'count' => $formatDiamond($total_balance),
+                                //'count' => $formatDiamond($total_balance),
                             ];
                         }
 
@@ -122,7 +125,7 @@
                                 //'count' => $user_request ?? 0,
                             ],
                             [
-                                'url' => route('marchant.order.balance.index'),
+                                'url' => route('marchant.order.balance.create'),
                                 'icon' => 'fas fa-dollar-sign',
                                 'tone' => 'green',
                                 'label' => 'Diamonds Purchase',
@@ -187,7 +190,72 @@
                         'updatedAt' => $updatedAt,
                     ])
                 @endcan
+
+                <section class="abs-dash__panel abs-dash__orders">
+                    <div class="abs-dash__orders-head">
+                        <h2>Last 10 Orders</h2>
+                        @can('marchant.order.balance.index')
+                            <a href="{{ route('marchant.order.balance.index') }}">View all</a>
+                        @endcan
+                    </div>
+                    <div class="card">
+                        <div class="card-body pt-3 pb-4">
+                            <div class="abs-dash__orders-scroll">
+                                <table class="abs-dash__orders-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">ID</th>
+                                            <th scope="col">Amount</th>
+                                            <th scope="col">Diamond</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">
+                                                <span class="d-none d-md-inline">Created Time</span>
+                                                <span class="d-md-none">Date</span>
+                                            </th>
+                                            <th scope="col">
+                                                <span class="d-none d-md-inline">Actions</span>
+                                                <span class="d-md-none">Act</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse ($recent_orders as $order)
+                                            @php
+                                                $statusKey = strtolower((string) $order->status);
+                                                $badgeClass = in_array($statusKey, ['pending', 'paid'], true) ? $statusKey : 'cancelled';
+                                            @endphp
+                                            <tr>
+                                                <td>{{ $order->id }}</td>
+                                                <td>{{ $order->amount }}</td>
+                                                <td>{{ $order->diamond_quantity }}</td>
+                                                <td>
+                                                    <span class="status-badge {{ $badgeClass }}">{{ strtoupper((string) $order->status) }}</span>
+                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($order->created_at)->timezone('Asia/Dhaka')->format('Y-m-d h:i A') }}</td>
+                                                <td>
+                                                    <button type="button" data-id="{{ $order->id }}" class="btn-show showOrderBtn">
+                                                        <i class="fas fa-eye"></i><span class="btn-show-text"> Show</span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="6">No orders yet.</td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                @include('marchant.order.modal.showOrderModal')
             </div>
         </div>
     </div>
+@endsection
+
+@section('page_script')
+    <script src="{{ asset('assets/custom/js/dashboard/orders.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/orders.js')) }}"></script>
 @endsection

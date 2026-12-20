@@ -10,8 +10,8 @@
 @section('content')
     <x-toolbar-component title="History" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Team Sellers', 'url' => route('dashboard.team-sellers')],
-        ['label' => $seller->full_name, 'active' => true],
+        // ['label' => 'Team Sellers', 'url' => route('dashboard.team-sellers')],
+        // ['label' => $seller->full_name, 'active' => true],
     ]" />
 
     <div class="post d-flex flex-column-fluid" id="kt_post">

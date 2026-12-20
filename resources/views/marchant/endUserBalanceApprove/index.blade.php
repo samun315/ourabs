@@ -7,9 +7,9 @@
 @section('content')
     <x-toolbar-component title="All User Balance list" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'All User Balance Request', 'url' => route('marchant.sub-distributor.balance.request.approve.index')],
-        ['label' => 'All User Balance list', 'active' => true],
+        // ['label' => 'Order Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'All User Balance Request', 'url' => route('marchant.sub-distributor.balance.request.approve.index')],
+        // ['label' => 'All User Balance list', 'active' => true],
     ]" />
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <!--begin::Container-->

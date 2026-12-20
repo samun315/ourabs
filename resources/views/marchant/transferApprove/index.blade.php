@@ -7,8 +7,8 @@
 @section('content')
     <x-toolbar-component title="All Transfer Balance List" :breadcrumbs="[
         ['label' => 'Home', 'url' => route('dashboard')],
-        ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
-        ['label' => 'All Transfer Balance List', 'active' => true],
+        // ['label' => 'Approval Management', 'url' => 'javascript:void(0)'],
+        // ['label' => 'All Transfer Balance List', 'active' => true],
     ]" />
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <!--begin::Container-->

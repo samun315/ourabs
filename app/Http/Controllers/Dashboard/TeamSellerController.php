@@ -75,19 +75,44 @@ class TeamSellerController extends Controller
             return collect();
         }
 
-        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
-        $weekStart = Carbon::now($timezone)
-            ->startOfWeek(Carbon::MONDAY)
-            ->timezone(config('app.timezone', 'UTC'))
-            ->format('Y-m-d H:i:s');
+        [$weekStart, $weekEnd] = $this->businessWeekBounds();
 
         return EndUserBalance::query()
             ->whereIn('created_by', $sellerIds)
             ->where('status', 'Transferred')
-            ->where('created_at', '>=', $weekStart)
+            ->whereBetween('created_at', [$weekStart, $weekEnd])
             ->groupBy('created_by')
             ->selectRaw('created_by, SUM(amount) as transfer_amount')
             ->get()
             ->keyBy('created_by');
+    }
+
+    /**
+     * Seven business days. Each day runs 10:00:01 through 09:59:59 the next morning.
+     * The week starts Monday 10:00:01 and ends the following Monday 09:59:59.
+     */
+    private function businessWeekBounds(): array
+    {
+        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
+        $now = Carbon::now($timezone);
+        $anchor = $now->copy();
+
+        if ($now->lt($now->copy()->setTime(10, 0, 1))) {
+            $anchor->subDay();
+        }
+
+        $weekStart = $anchor->copy()
+            ->startOfWeek(Carbon::MONDAY)
+            ->setTime(10, 0, 1);
+        $weekEnd = $weekStart->copy()
+            ->addDays(7)
+            ->setTime(9, 59, 59);
+
+        $appTimezone = config('app.timezone', 'UTC');
+
+        return [
+            $weekStart->timezone($appTimezone)->format('Y-m-d H:i:s'),
+            $weekEnd->timezone($appTimezone)->format('Y-m-d H:i:s'),
+        ];
     }
 }

@@ -33,7 +33,7 @@
                                 <div class="row">
 
 
-                                    <div class="col-md-12 fv-row mb-5 password">
+                                    <div class="col-md-12 fv-row mb-5 password" id="transferToField">
                                         <label class="required fs-5 fw-bold mb-2">Transferee Email</label>
                                         <select name="transfer_to_user" id="kt_transfer_to_user"
                                             class="form-select form-select-solid transfer_to_user @error('transfer_to_user') is-invalid @enderror"
@@ -80,6 +80,28 @@
                 </form>
                 <!--end::Form-->
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="transfer-confirm" id="transferConfirmModal" hidden>
+    <div class="transfer-confirm__backdrop" id="transferConfirmBackdrop"></div>
+    <div class="transfer-confirm__dialog" role="dialog" aria-modal="true" aria-labelledby="transferConfirmTitle">
+        <h2 class="transfer-confirm__title" id="transferConfirmTitle">Transfer Confirmation</h2>
+        <p class="transfer-confirm__label">Transfer Amount</p>
+        <p class="transfer-confirm__amount">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M7 5h18l5 8L16 28 2 13l5-8z" fill="#1a1a1a"/>
+                <path d="M7 5h18L16 13 7 5z" fill="#4a4a4a"/>
+                <path d="M2 13h28L16 28 2 13z" fill="#000000"/>
+                <path d="M11.2 13L16 5l4.8 8H11.2z" fill="#6b6b6b"/>
+            </svg>
+            <strong id="transferConfirmAmount">0</strong>
+        </p>
+        <p class="transfer-confirm__email">Email: <span id="transferConfirmEmail"></span></p>
+        <div class="transfer-confirm__actions">
+            <button type="button" class="transfer-confirm__cancel" id="transferConfirmCancel">Cancel</button>
+            <button type="button" class="transfer-confirm__ok" id="transferConfirmSubmit">Confirm</button>
         </div>
     </div>
 </div>
