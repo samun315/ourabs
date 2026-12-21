@@ -8,14 +8,19 @@
     const maxAmount = 40000;
     const balance = Number(form.dataset.balance || 0);
     const cards = Array.from(form.querySelectorAll(".gift-card"));
-    const extraCards = cards.filter((card) => card.classList.contains("gift-card--extra"));
-    const moreButton = document.getElementById("giftMore");
     const amountInput = document.getElementById("diamond_amount");
     const qtyValue = document.getElementById("qtyValue");
     const priceValue = document.getElementById("priceValue");
     const minusButton = document.getElementById("qtyMinus");
     const plusButton = document.getElementById("qtyPlus");
     const imoInput = document.getElementById("kt_imo_id");
+    const methodButton = document.getElementById("giftLookupMethod");
+    const methodLabel = document.getElementById("giftLookupMethodLabel");
+    const methodSheet = document.getElementById("giftMethodSheet");
+    const methodBackdrop = document.getElementById("giftMethodBackdrop");
+    const methodOptions = Array.from(document.querySelectorAll(".gift-method__option"));
+    const modalIdLabel = document.getElementById("giftModalIdLabel");
+    let searchMethod = "phone";
     const openButton = document.getElementById("giftOpenConfirm");
     const modal = document.getElementById("giftModal");
     const modalAmount = document.getElementById("giftModalAmount");
@@ -48,16 +53,6 @@
         cards.forEach((card) => {
             card.classList.toggle("gift-card--selected", Number(card.dataset.amount) === next);
         });
-        const selected = cards.find((card) => card.classList.contains("gift-card--selected"));
-        if (selected && selected.classList.contains("gift-card--extra")) {
-            extraCards.forEach((card) => {
-                card.hidden = false;
-            });
-            if (moreButton) {
-                moreButton.dataset.open = "true";
-                moreButton.textContent = "Less";
-            }
-        }
     }
 
     cards.forEach((card) => {
@@ -91,19 +86,42 @@
         render(currentAmount() || 1);
     });
 
-    if (moreButton) {
-        moreButton.addEventListener("click", function () {
-            const open = moreButton.dataset.open === "true";
-            extraCards.forEach((card) => {
-                card.hidden = open;
-            });
-            moreButton.dataset.open = open ? "false" : "true";
-            moreButton.textContent = open ? "More" : "Less";
+    function applySearchMethod(method) {
+        searchMethod = method === "id" ? "id" : "phone";
+        methodLabel.textContent = searchMethod === "id" ? "ID" : "Phone";
+        methodOptions.forEach((option) => {
+            const selected = option.getAttribute("data-method") === searchMethod;
+            option.classList.toggle("is-selected", selected);
+            option.setAttribute("aria-checked", selected ? "true" : "false");
         });
+        imoInput.value = imoInput.value.replace(searchMethod === "id" ? /\D/g : /[^0-9+]/g, "");
     }
 
+    function closeMethodSheet() {
+        methodSheet.hidden = true;
+    }
+
+    methodButton.addEventListener("click", function () {
+        applySearchMethod(searchMethod);
+        methodSheet.hidden = false;
+    });
+
+    methodBackdrop.addEventListener("click", closeMethodSheet);
+
+    methodSheet.addEventListener("click", function (event) {
+        const option = event.target.closest(".gift-method__option");
+        if (!option) {
+            return;
+        }
+
+        event.preventDefault();
+        applySearchMethod(option.getAttribute("data-method"));
+        closeMethodSheet();
+        imoInput.focus();
+    });
+
     imoInput.addEventListener("input", function () {
-        imoInput.value = imoInput.value.replace(/[^0-9+]/g, "");
+        imoInput.value = imoInput.value.replace(searchMethod === "id" ? /\D/g : /[^0-9+]/g, "");
     });
 
     function readyToConfirm() {
@@ -112,7 +130,7 @@
 
         if (!imo) {
             imoInput.focus();
-            notify("Enter an ID or phone number.");
+            notify(searchMethod === "id" ? "Enter an ID." : "Enter a phone number.");
             return false;
         }
 
@@ -139,6 +157,7 @@
         }
 
         modalAmount.textContent = Number(amountInput.value).toLocaleString("en-US");
+        modalIdLabel.textContent = searchMethod === "id" ? "ID" : "Phone";
         modalId.textContent = imoInput.value.trim();
         modal.hidden = false;
     });
@@ -156,6 +175,11 @@
     });
 
     document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !methodSheet.hidden) {
+            closeMethodSheet();
+            return;
+        }
+
         if (event.key === "Escape" && !modal.hidden) {
             closeModal();
         }

@@ -281,10 +281,51 @@ if ($("#kt_table_order").length) {
 }
 
 $(document).on("click", ".showOrderBtn", function () {
-    let id = $(this).attr("data-id");
-    getOrderBalanceDetails(id);
-    $("#showModal").modal("show");
+    if ($(this).closest(".abs-dash").length) {
+        return;
+    }
+
+    getOrderBalanceDetails($(this).attr("data-id"));
 });
+
+function formatReceiptDate(data) {
+    if (!data) return "";
+
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return String(data).slice(0, 10);
+
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+function fillOrderReceipt(orderDetails) {
+    $("#order_amount").text(orderDetails?.amount ?? "");
+    $("#order_currency").text(orderDetails?.currency_code ?? "");
+    $("#order_rate_currency").text(orderDetails?.currency_code ?? "");
+    $("#order_gateway").text(orderDetails?.gateway_name ?? "");
+    $("#order_diamond").text(orderDetails?.diamond_quantity ?? "");
+    $("#order_rate").text(orderDetails?.rate ?? "");
+    $("#order_transaction").text(orderDetails?.transaction_id ?? "");
+    $("#order_status").text(orderDetails?.status ?? "");
+    $("#order_sent").text(formatReceiptDate(orderDetails?.updated_at || orderDetails?.created_at));
+
+    const photo = orderDetails?.attachment_url
+        ? window.location.origin + "/uploads/order/" + orderDetails.attachment_url
+        : "";
+    const photoLink = document.getElementById("link_image");
+    const photoImage = document.getElementById("uploaded_photo");
+
+    if (photoLink && photoImage) {
+        photoImage.src = photo;
+        photoLink.href = photo || "javascript:void(0)";
+        photoLink.hidden = !photo;
+    }
+
+    $("#orderReceipt").removeAttr("hidden");
+}
 
 function getOrderBalanceDetails(id) {
     $.ajax({
@@ -293,47 +334,30 @@ function getOrderBalanceDetails(id) {
         dataType: "JSON",
         success: function (response) {
             if (response?.success && response?.statusCode === 200) {
-                let orderDetails = response.data;
-
-                let amount = "";
-                let total_diamond = "";
-                $(".gateway_name_column").html(orderDetails?.gateway_name);
-                $(".gateway_details").html(orderDetails?.details);
-                $(".kt_currency").html(orderDetails?.currency_code);
-                $(".rate-box").html(orderDetails?.rate);
-
-                let orderStatus = "";
-
-                if (orderDetails?.status == "Pending") {
-                    orderStatus = "badge badge-warning";
-                } else if (orderDetails?.status == "Paid") {
-                    orderStatus = "badge badge-success";
-                } else {
-                    orderStatus = "badge badge-danger";
-                }
-                let kt_status = `<span class="${orderStatus}">${orderDetails?.status}</span>`;
-
-                $(".kt_transaction_id").html(orderDetails?.transaction_id);
-                $(".kt_status").html(kt_status);
-                $(".kt_date_time").html(formatDate(orderDetails?.updated_at));
-                $(".bd_amount").html(orderDetails?.amount);
-                $(".diamond_amount").html(orderDetails?.diamond_quantity);
-
-                // $("#uploaded_photo").html();
-                document.getElementById("uploaded_photo").src =
-                    window.location.origin +
-                    "/uploads/order/" +
-                    orderDetails?.attachment_url;
-
-                document.getElementById("link_image").href =
-                    window.location.origin +
-                    "/uploads/order/" +
-                    orderDetails?.attachment_url;
+                fillOrderReceipt(response.data);
+                return;
             }
+
+            toastr.error(response?.message || "An unexpected error occurred.");
         },
         error: function (data) {
-            toastr.error(data?.message || "An unexpected error occurred.");
+            toastr.error(data?.responseJSON?.message || data?.message || "An unexpected error occurred.");
         },
+    });
+}
+
+const orderReceipt = document.getElementById("orderReceipt");
+if (orderReceipt) {
+    const closeOrderReceipt = function () {
+        orderReceipt.hidden = true;
+    };
+
+    document.getElementById("orderReceiptClose").addEventListener("click", closeOrderReceipt);
+    document.getElementById("orderReceiptBackdrop").addEventListener("click", closeOrderReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !orderReceipt.hidden) {
+            closeOrderReceipt();
+        }
     });
 }
 

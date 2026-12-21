@@ -20,12 +20,7 @@
             <div class="abs-dash__amount-row">
         @endif
             <span class="abs-dash__gem" aria-hidden="true">
-                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M7 5h18l5 8L16 28 2 13l5-8z" fill="#1a1a1a"/>
-                    <path d="M7 5h18L16 13 7 5z" fill="#4a4a4a"/>
-                    <path d="M2 13h28L16 28 2 13z" fill="#000000"/>
-                    <path d="M11.2 13L16 5l4.8 8H11.2z" fill="#6b6b6b"/>
-                </svg>
+                <img src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
             </span>
             @if ($heroValue !== null && $heroValue !== '')
                 <span class="abs-dash__amount">{{ $heroValue }}</span>
@@ -60,7 +55,6 @@
                             <span class="abs-dash__count">({{ $action['count'] }})</span>
                         @endif
                     </span>
-                    <span class="abs-dash__chevron" aria-hidden="true"></span>
                 </a>
             @endforeach
         </div>
@@ -72,7 +66,7 @@
     </div>
 
     @if (!empty($columns) && !empty($rows))
-        <div class="abs-dash__table-scroll">
+        <div class="abs-dash__table-scroll abs-dash__stats">
             <table class="abs-dash__table">
                 <thead>
                     <tr>

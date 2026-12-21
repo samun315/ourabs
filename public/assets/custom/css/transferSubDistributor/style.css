@@ -1,3 +1,113 @@
+.transfer-success {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.transfer-success[hidden] {
+    display: none;
+}
+
+.transfer-success__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.45);
+}
+
+.transfer-success__dialog {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 420px);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 28px 22px 20px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(16, 24, 40, 0.18);
+    text-align: center;
+}
+
+.transfer-success__mark {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+}
+
+.transfer-success__mark svg {
+    width: 64px;
+    height: 64px;
+}
+
+.transfer-success__title {
+    margin: 0 0 18px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2430;
+}
+
+.transfer-success__rows {
+    margin: 0;
+    border-top: 1px solid #eef1f5;
+    text-align: left;
+}
+
+.transfer-success__rows > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 2px;
+    border-bottom: 1px solid #f2f4f7;
+}
+
+.transfer-success__rows dt {
+    margin: 0;
+    color: #667085;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.transfer-success__rows dd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+.transfer-success__gem {
+    width: 16px;
+    height: 12px;
+    object-fit: contain;
+    display: block;
+}
+
+.transfer-success__close {
+    width: 100%;
+    height: 46px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #e8f1ff;
+    color: #3b82f6;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.transfer-success__close:hover {
+    background: #dbeafe;
+}
+
 .transfer-confirm[hidden] {
     display: none;
 }
@@ -53,9 +163,11 @@
     line-height: 1.2;
 }
 
-.transfer-confirm__amount svg {
-    width: 26px;
-    height: 26px;
+.transfer-confirm__amount img {
+    width: 32px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
 }
 
 .transfer-confirm__email {
@@ -102,6 +214,116 @@
 .transfer-confirm__ok:focus-visible {
     outline: 2px solid #3b82f6;
     outline-offset: 2px;
+}
+
+.transfer-success {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.transfer-success[hidden] {
+    display: none;
+}
+
+.transfer-success__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.45);
+}
+
+.transfer-success__dialog {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 420px);
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 28px 22px 20px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(16, 24, 40, 0.18);
+    text-align: center;
+}
+
+.transfer-success__mark {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+}
+
+.transfer-success__mark svg {
+    width: 64px;
+    height: 64px;
+}
+
+.transfer-success__title {
+    margin: 0 0 18px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2430;
+}
+
+.transfer-success__rows {
+    margin: 0;
+    border-top: 1px solid #eef1f5;
+    text-align: left;
+}
+
+.transfer-success__rows > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 2px;
+    border-bottom: 1px solid #f2f4f7;
+}
+
+.transfer-success__rows dt {
+    margin: 0;
+    color: #667085;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.transfer-success__rows dd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin: 0;
+    color: #344054;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-word;
+}
+
+.transfer-success__gem {
+    width: 16px;
+    height: 12px;
+    object-fit: contain;
+    display: block;
+}
+
+.transfer-success__close {
+    width: 100%;
+    height: 46px;
+    margin-top: 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #e8f1ff;
+    color: #3b82f6;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.transfer-success__close:hover {
+    background: #dbeafe;
 }
 
 /* Compact transfer balance table (matches end-user balance request) */

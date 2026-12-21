@@ -1,75 +1,49 @@
-<div class="modal fade" tabindex="-1" id="showModal" data-keyboard="false" data-bs-backdrop="static">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title">Show Order Balance Details</h3>
-
-                <!--begin::Close-->
-                <div class="btn btn-icon btn-sm btn-active-light-primary ms-2 formReset" data-bs-dismiss="modal"
-                    aria-label="Close">
-                    <i class="fas fa-times"></i>
-                </div>
-                <!--end::Close-->
-            </div>
-
-            <div class="modal-body">
-                <div class="col-md-12">
-                    <table class="table border border-2 table-row-dashed table-row-gray-300">
-                        <tr class="highlight text-white">
-                            <th class="ps-2">FIELD</th>
-                            <th>INFORMATION</th>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Amount</td>
-                            <td>TK <span class="bd_amount"></span> <span class="kt_currency"></span></td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Gateway</td>
-                            <td class="gateway_name_column"></td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Currency</td>
-                            <td>
-                                Rate : 💎 1 IMO Diamond = <span class="rate-box"></span> <span
-                                    class="kt_currency"></span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Amount <span class="kt_currency"></span> to IMO Diamond</td>
-                            <td>
-                                Amount <span class="kt_currency">BDT</span> <span class="bd_amount"></span>
-                                TK = 💎 <span class="diamond_amount"></span> IMO Diamond
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Status</td>
-                            <td class="kt_status">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Transaction Id</td>
-                            <td class="kt_transaction_id">
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="ps-2">Date Time</td>
-                            <td class="kt_date_time">
-                            </td>
-                        </tr>
-                        <tr class="highlight text-white">
-                            <th class="ps-2" colspan="2">Uploaded Attachment</th>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <a id="link_image" target="_blank">
-                                    <img id="uploaded_photo" src="" alt="Image Preview">
-                                </a>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-                <!--end::VIEW DATA-->
-            </div>
+<div class="transfer-success" id="orderReceipt" hidden>
+    <div class="transfer-success__backdrop" id="orderReceiptBackdrop"></div>
+    <div class="transfer-success__dialog" role="dialog" aria-modal="true" aria-labelledby="orderReceiptTitle">
+        <div class="transfer-success__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                <path d="M15 24.5l6 6 12-13" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </div>
+        <h2 class="transfer-success__title" id="orderReceiptTitle">Successful</h2>
+        <dl class="transfer-success__rows">
+            <div>
+                <dt>Amount</dt>
+                <dd><span id="order_amount"></span> <span id="order_currency"></span></dd>
+            </div>
+            <div>
+                <dt>Gateway</dt>
+                <dd id="order_gateway"></dd>
+            </div>
+            <div>
+                <dt>Diamond</dt>
+                <dd>
+                    <img class="transfer-success__gem" src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
+                    <span id="order_diamond"></span>
+                </dd>
+            </div>
+            <div>
+                <dt>Rate</dt>
+                <dd>1 = <span id="order_rate"></span> <span id="order_rate_currency"></span></dd>
+            </div>
+            <div>
+                <dt>Transaction Id</dt>
+                <dd id="order_transaction"></dd>
+            </div>
+            <div>
+                <dt>Sent</dt>
+                <dd id="order_sent"></dd>
+            </div>
+            <div>
+                <dt>Status</dt>
+                <dd id="order_status"></dd>
+            </div>
+        </dl>
+        <a id="link_image" class="order-receipt__photo" target="_blank">
+            <img id="uploaded_photo" src="" alt="Uploaded attachment">
+        </a>
+        <button type="button" class="transfer-success__close" id="orderReceiptClose">Done</button>
     </div>
 </div>

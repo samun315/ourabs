@@ -90,12 +90,7 @@
         <h2 class="transfer-confirm__title" id="transferConfirmTitle">Transfer Confirmation</h2>
         <p class="transfer-confirm__label">Transfer Amount</p>
         <p class="transfer-confirm__amount">
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M7 5h18l5 8L16 28 2 13l5-8z" fill="#1a1a1a"/>
-                <path d="M7 5h18L16 13 7 5z" fill="#4a4a4a"/>
-                <path d="M2 13h28L16 28 2 13z" fill="#000000"/>
-                <path d="M11.2 13L16 5l4.8 8H11.2z" fill="#6b6b6b"/>
-            </svg>
+            <img src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
             <strong id="transferConfirmAmount">0</strong>
         </p>
         <p class="transfer-confirm__email">Email: <span id="transferConfirmEmail"></span></p>

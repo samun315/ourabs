@@ -247,37 +247,58 @@ let approveTable = null;
 $(document).on("click", ".showEndUserBalanceBtn", function () {
     const $tr = $(this).closest("tr");
     let rowData = null;
-    let isApprovePage = false;
 
     if (table && $tr.closest("#kt_table_end_user_balance").length) {
         rowData = table.row($tr).data();
     } else if (approveTable && $tr.closest("#kt_table_end_user_balance_approve").length) {
         rowData = approveTable.row($tr).data();
-        isApprovePage = true;
     }
 
     if (!rowData) {
         return;
     }
 
-    $("#modal_order_id").text(rowData.balance_transfer_id ?? "");
+    const amount = String(rowData.amount ?? "").replace(/<[^>]*>/g, "").trim();
+    const sent = formatReceiptDate(rowData.created_at);
+    const agent = rowData.full_name || $("#showReceipt").attr("data-agent") || "";
+
     $("#modal_imo_id").text(rowData.imo_id ?? "");
-    $("#modal_amount").text(rowData.amount ?? "");
-    $("#modal_status").html(getStatusBadgeHtml(rowData.status));
-    $("#modal_created_on").text(formatModalDate(rowData.created_at));
+    $("#modal_amount").text(amount);
+    $("#modal_total").text(amount);
+    $("#modal_agent").text(agent);
+    $("#modal_created_on").text(sent);
+    $("#modal_status").text(rowData.status ?? "");
 
-    if (isApprovePage) {
-        $("#modal_bot_status").html(getStatusBadgeHtml(rowData.order_status));
-        $("#modal_bot").text(rowData.host_ip ?? "");
-        $(".end-user-bot-only").show();
-    } else {
-        $("#modal_bot_status").empty();
-        $("#modal_bot").text("");
-        $(".end-user-bot-only").hide();
-    }
-
-    $("#showModal").modal("show");
+    $("#showReceipt").removeAttr("hidden");
 });
+
+function formatReceiptDate(data) {
+    if (!data) return "";
+
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return String(data).slice(0, 10);
+
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+const showReceipt = document.getElementById("showReceipt");
+if (showReceipt) {
+    const closeShowReceipt = function () {
+        showReceipt.hidden = true;
+    };
+
+    document.getElementById("showReceiptClose").addEventListener("click", closeShowReceipt);
+    document.getElementById("showReceiptBackdrop").addEventListener("click", closeShowReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !showReceipt.hidden) {
+            closeShowReceipt();
+        }
+    });
+}
 
 if ($("#kt_table_end_user_balance_approve").length) {
     approveTable = $("#kt_table_end_user_balance_approve").DataTable({

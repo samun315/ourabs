@@ -46,6 +46,7 @@ class DashboardController extends Controller
             ->sum('amount');
 
         $data['transferred_today'] = $this->getTransferredTodaySum();
+        [$data['own_sell'], $data['team_sell']] = $this->getDistributorSellSums();
         $data['recent_orders'] = OrderBalance::query()
             ->where('created_by', loggedInUserId())
             ->latest()
@@ -93,5 +94,53 @@ class DashboardController extends Controller
             ->where('status', 'Transferred')
             ->whereBetween('created_at', [$start, $end])
             ->sum('amount');
+    }
+
+    /**
+     * Own sell is this distributor's end-user transfers.
+     * Team sell is transfers by sub-distributors this distributor created.
+     * The window is 10:00:01 through 09:59:59 the next morning.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function getDistributorSellSums(): array
+    {
+        $roleId = (int) (Auth::user()->role_id ?? 0);
+        if ($roleId !== (int) config('dashboard.distributor_role_id')) {
+            return [0.0, 0.0];
+        }
+
+        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
+        $now = Carbon::now($timezone);
+        $start = $now->copy()->setTime(10, 0, 1);
+        if ($now->lt($start)) {
+            $start->subDay();
+        }
+        $end = $start->copy()->addDay()->setTime(9, 59, 59);
+
+        $appTimezone = config('app.timezone', 'UTC');
+        $startAt = $start->timezone($appTimezone)->format('Y-m-d H:i:s');
+        $endAt = $end->timezone($appTimezone)->format('Y-m-d H:i:s');
+
+        $sellerIds = User::query()
+            ->where('role_id', (int) config('dashboard.sub_distributor_role_id', 3))
+            ->where('created_by', loggedInUserId())
+            ->pluck('id');
+
+        $ownSell = (float) EndUserBalance::query()
+            ->where('created_by', loggedInUserId())
+            ->where('status', 'Transferred')
+            ->whereBetween('created_at', [$startAt, $endAt])
+            ->sum('amount');
+
+        $teamSell = $sellerIds->isEmpty()
+            ? 0.0
+            : (float) EndUserBalance::query()
+                ->whereIn('created_by', $sellerIds)
+                ->where('status', 'Transferred')
+                ->whereBetween('created_at', [$startAt, $endAt])
+                ->sum('amount');
+
+        return [$ownSell, $teamSell];
     }
 }

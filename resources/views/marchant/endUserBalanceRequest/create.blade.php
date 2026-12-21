@@ -12,7 +12,7 @@
         $balanceLabel = abs($balance - round($balance)) < 0.00001
             ? number_format($balance, 0)
             : number_format($balance, 2);
-        $toneCount = 10;
+        $diamondIcon = asset('assets/custom/img/diamond.png');
     @endphp
 
     <x-toolbar-component title="Add End User Balance" :breadcrumbs="[
@@ -32,16 +32,40 @@
                 <input type="hidden" name="current_balance" id="kt_current_balance" value="{{ $balance }}">
                 <input type="hidden" name="amount" id="diamond_amount" value="{{ old('amount', $packages->first()->amount ?? 10) }}">
 
-                <label class="gift-label" for="kt_imo_id">ID or Phone <span class="gift-label__mark">*</span></label>
-                <div class="gift-recipient" id="giftRecipient">
-                    <input type="text" name="imo_id" id="kt_imo_id" class="gift-recipient__input"
-                        value="{{ old('imo_id') }}" placeholder="e.g. 123456789 or +880XXXXXXXXXX"
-                        autocomplete="off" inputmode="text"
-                        pattern="(?:\+[1-9][0-9]{7,14}|(?!01)[0-9]{2,15})"
-                        title="Enter a valid IMO ID (digits only) or phone number (+880XXXXXXXXXX)">
+                <div class="gift-lookup" id="giftLookup">
+                    <button type="button" class="gift-lookup__method" id="giftLookupMethod"
+                        aria-haspopup="dialog" aria-controls="giftMethodSheet">
+                        <span id="giftLookupMethodLabel">Phone</span>
+                        <svg viewBox="0 0 10 6" aria-hidden="true">
+                            <path d="M1 1h8L5 5.5 1 1z" fill="currentColor"/>
+                        </svg>
+                    </button>
+                    <span class="gift-lookup__divider" aria-hidden="true"></span>
+                    <input type="text" name="imo_id" id="kt_imo_id" class="gift-lookup__input"
+                        value="{{ old('imo_id') }}" placeholder="Enter ID or phone number"
+                        autocomplete="off" inputmode="tel">
                     @error('imo_id')
                         <span class="gift-recipient__error">{{ $message }}</span>
                     @enderror
+                </div>
+
+                <div class="gift-method" id="giftMethodSheet" hidden>
+                    <div class="gift-method__backdrop" id="giftMethodBackdrop"></div>
+                    <div class="gift-method__dialog" role="dialog" aria-modal="true" aria-labelledby="giftMethodTitle">
+                        <h2 class="gift-method__title" id="giftMethodTitle">Select Search Method</h2>
+                        <button type="button" class="gift-method__option" data-method="id" role="radio" aria-checked="false">
+                            <span>ID</span>
+                            <svg class="gift-method__check" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M3 8.2 6.2 11.4 13 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="gift-method__option is-selected" data-method="phone" role="radio" aria-checked="true">
+                            <span>Phone</span>
+                            <svg class="gift-method__check" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M3 8.2 6.2 11.4 13 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="gift-section">
@@ -55,26 +79,18 @@
                                     : number_format($packageAmount, 2);
                             @endphp
                             <button type="button"
-                                class="gift-card {{ $loop->first ? 'gift-card--selected' : '' }} {{ $loop->index > 8 ? 'gift-card--extra' : '' }}"
-                                data-amount="{{ $packageAmount }}"
-                                @if ($loop->index > 8) hidden @endif>
-                                <span class="gift-card__art gift-card__art--{{ $loop->index % $toneCount }}">
-                                    <svg viewBox="0 0 32 32" aria-hidden="true">
-                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="currentColor"/>
-                                        <path d="M7 6h18L16 13 7 6z" fill="#fff" opacity=".55"/>
-                                    </svg>
+                                class="gift-card {{ $loop->first ? 'gift-card--selected' : '' }}"
+                                data-amount="{{ $packageAmount }}">
+                                <span class="gift-card__art">
+                                    <img src="{{ $diamondIcon }}" alt="">
                                 </span>
                                 <span class="gift-card__amount">
-                                    <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
-                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
-                                    </svg>
+                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
                                     {{ $packageLabel }}
                                 </span>
                                 <span class="gift-card__price">
                                     Price
-                                    <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
-                                        <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
-                                    </svg>
+                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
                                     {{ $packageLabel }}
                                 </span>
                             </button>
@@ -82,8 +98,6 @@
                             <p class="gift-recipient__error">No diamond packages are available.</p>
                         @endforelse
                     </div>
-                    <button type="button" class="gift-more" id="giftMore" data-open="false"
-                        @if ($packages->count() <= 9) hidden @endif>More</button>
                     @error('amount')
                         <span class="gift-recipient__error">{{ $message }}</span>
                     @enderror
@@ -100,16 +114,12 @@
                     <div class="gift-dock__summary">
                         <div class="gift-dock__price">
                             Price
-                            <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
-                                <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
-                            </svg>
+                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
                             <strong id="priceValue">0</strong>
                         </div>
                         <div class="gift-dock__balance">
                             Balance
-                            <svg class="gift-gem" viewBox="0 0 32 32" aria-hidden="true">
-                                <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
-                            </svg>
+                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
                             <span>{{ $balanceLabel }}</span>
                         </div>
                     </div>
@@ -123,13 +133,10 @@
                     <h2 class="gift-modal__title" id="giftModalTitle">Transfer Confirmation</h2>
                     <p class="gift-modal__label">Transfer Amount</p>
                     <p class="gift-modal__amount">
-                        <svg viewBox="0 0 32 32" aria-hidden="true">
-                            <path d="M7 6h18l5 7-14 14L2 13l5-7z" fill="#f5c542"/>
-                            <path d="M7 6h18L16 13 7 6z" fill="#fff6d8"/>
-                        </svg>
+                        <img src="{{ $diamondIcon }}" alt="">
                         <strong id="giftModalAmount">0</strong>
                     </p>
-                    <p class="gift-modal__id">ID: <span id="giftModalId"></span></p>
+                    <p class="gift-modal__id"><span id="giftModalIdLabel">Phone</span>: <span id="giftModalId"></span></p>
                     <div class="gift-modal__actions">
                         <button type="button" class="gift-modal__cancel" id="giftModalCancel">Cancel</button>
                         <button type="button" class="gift-modal__ok" id="giftModalConfirm">Confirm</button>

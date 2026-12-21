@@ -354,15 +354,51 @@ $(document).on("click", ".showTransferBalanceBtn", function () {
         return;
     }
 
-    $("#modal_transfer_id").text(rowData.id ?? "");
-    $("#modal_from_user").html(rowData.from_user ?? "");
-    $("#modal_to_user").html(rowData.to_user ?? "");
-    $("#modal_amount").text(rowData.amount ?? "");
-    $("#modal_status").html(getTransferStatusBadgeHtml(rowData.status));
-    $("#modal_created_on").text(formatModalDate(rowData.created_at));
+    const amount = String(rowData.amount ?? "").replace(/<[^>]*>/g, "").trim();
+    const recipient = rowData.tu_email || transferPlainText(rowData.to_user);
+    const agent = rowData.fu_name || transferPlainText(rowData.from_user);
 
-    $("#showTransferDetailModal").modal("show");
+    $("#modal_to_user").text(recipient);
+    $("#modal_from_user").text(agent);
+    $("#modal_amount").text(amount);
+    $("#modal_total").text(amount);
+    $("#modal_status").text(rowData.status ?? "");
+    $("#modal_created_on").text(formatTransferReceiptDate(rowData.created_at));
+
+    $("#transferReceipt").removeAttr("hidden");
 });
+
+function transferPlainText(value) {
+    return String(value ?? "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").trim();
+}
+
+function formatTransferReceiptDate(data) {
+    if (!data) return "";
+
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return String(data).slice(0, 10);
+
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+const transferReceipt = document.getElementById("transferReceipt");
+if (transferReceipt) {
+    const closeTransferReceipt = function () {
+        transferReceipt.hidden = true;
+    };
+
+    document.getElementById("transferReceiptClose").addEventListener("click", closeTransferReceipt);
+    document.getElementById("transferReceiptBackdrop").addEventListener("click", closeTransferReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !transferReceipt.hidden) {
+            closeTransferReceipt();
+        }
+    });
+}
 
 // APPROVE BALANCE REQUEST START
 

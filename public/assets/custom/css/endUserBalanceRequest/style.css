@@ -608,8 +608,10 @@ input:checked+.diamond-box .checkmark {
 }
 
 .transfer-success__gem {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 12px;
+    object-fit: contain;
+    display: block;
 }
 
 .transfer-success__close {

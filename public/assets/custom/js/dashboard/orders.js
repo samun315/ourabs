@@ -1,20 +1,15 @@
-const formatOrderDate = (data) => {
+function formatReceiptDate(data) {
     if (!data) return "";
 
     const date = new Date(data);
-    if (Number.isNaN(date.getTime())) return data;
+    if (Number.isNaN(date.getTime())) return String(data).slice(0, 10);
 
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const month = monthNames[date.getMonth()];
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
     const day = date.getDate().toString().padStart(2, "0");
-    let hour = date.getHours();
-    const amPm = hour >= 12 ? "PM" : "AM";
-    hour = hour % 12 || 12;
-    const minute = date.getMinutes().toString().padStart(2, "0");
-    const second = date.getSeconds().toString().padStart(2, "0");
 
-    return `${day} ${month}, ${date.getFullYear()} ,${hour.toString().padStart(2, "0")}:${minute}:${second} ${amPm}`;
-};
+    return `${year}-${month}-${day}`;
+}
 
 $(document).on("click", ".abs-dash .showOrderBtn", function () {
     const id = $(this).attr("data-id");
@@ -30,31 +25,47 @@ $(document).on("click", ".abs-dash .showOrderBtn", function () {
             }
 
             const orderDetails = response.data;
-            let orderStatus = "badge badge-danger";
+            $("#order_amount").text(orderDetails?.amount ?? "");
+            $("#order_currency").text(orderDetails?.currency_code ?? "");
+            $("#order_rate_currency").text(orderDetails?.currency_code ?? "");
+            $("#order_gateway").text(orderDetails?.gateway_name ?? "");
+            $("#order_diamond").text(orderDetails?.diamond_quantity ?? "");
+            $("#order_rate").text(orderDetails?.rate ?? "");
+            $("#order_transaction").text(orderDetails?.transaction_id ?? "");
+            $("#order_status").text(orderDetails?.status ?? "");
+            $("#order_sent").text(formatReceiptDate(orderDetails?.updated_at || orderDetails?.created_at));
 
-            if (orderDetails?.status == "Pending") {
-                orderStatus = "badge badge-warning";
-            } else if (orderDetails?.status == "Paid") {
-                orderStatus = "badge badge-success";
+            const photo = orderDetails?.attachment_url
+                ? window.location.origin + "/uploads/order/" + orderDetails.attachment_url
+                : "";
+            const photoLink = document.getElementById("link_image");
+            const photoImage = document.getElementById("uploaded_photo");
+
+            if (photoLink && photoImage) {
+                photoImage.src = photo;
+                photoLink.href = photo || "javascript:void(0)";
+                photoLink.hidden = !photo;
             }
 
-            $(".gateway_name_column").html(orderDetails?.gateway_name);
-            $(".kt_currency").html(orderDetails?.currency_code);
-            $(".rate-box").html(orderDetails?.rate);
-            $(".kt_transaction_id").html(orderDetails?.transaction_id);
-            $(".kt_status").html(`<span class="${orderStatus}">${orderDetails?.status}</span>`);
-            $(".kt_date_time").html(formatOrderDate(orderDetails?.updated_at));
-            $(".bd_amount").html(orderDetails?.amount);
-            $(".diamond_amount").html(orderDetails?.diamond_quantity);
-
-            const photo = window.location.origin + "/uploads/order/" + orderDetails?.attachment_url;
-            document.getElementById("uploaded_photo").src = photo;
-            document.getElementById("link_image").href = photo;
-
-            $("#showModal").modal("show");
+            $("#orderReceipt").removeAttr("hidden");
         },
         error: function (data) {
             toastr.error(data?.responseJSON?.message || "An unexpected error occurred.");
         },
     });
 });
+
+const orderReceipt = document.getElementById("orderReceipt");
+if (orderReceipt) {
+    const closeOrderReceipt = function () {
+        orderReceipt.hidden = true;
+    };
+
+    document.getElementById("orderReceiptClose").addEventListener("click", closeOrderReceipt);
+    document.getElementById("orderReceiptBackdrop").addEventListener("click", closeOrderReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !orderReceipt.hidden) {
+            closeOrderReceipt();
+        }
+    });
+}

@@ -132,10 +132,10 @@
                                 //'count' => $user_order ?? 0,
                             ],
                             [
-                                'url' => route('marchant.sub-distributor.balance.request.index'),
+                                'url' => route('marchant.order.balance.index'),
                                 'icon' => 'fas fa-exchange-alt',
                                 'tone' => 'blue',
-                                'label' => 'Buyers',
+                                'label' => 'Purchase History',
                                 //'count' => $formatDiamond($transferred_today ?? 0),
                             ],
                             [
@@ -151,14 +151,19 @@
                                 'label' => 'Team Sellers',
                                 'count' => $team_seller_count ?? 0,
                             ],
+                            [
+                                'url' => route('marchant.transfer.balance.sub-distributor.index'),
+                                'icon' => 'fas fa-history',
+                                'tone' => 'orange',
+                                'label' => 'Subdistributor History',
+                            ],
                         ],
-                        'columns' => ['Time', 'Orders', 'Requests', 'Transferred'],
+                        'columns' => ['Time', 'Own sell', 'Team sell'],
                         'rows' => [
                             [
                                 'Today',
-                                $user_order ?? 0,
-                                $user_request ?? 0,
-                                $formatDiamond($transferred_today ?? 0),
+                                $formatDiamond($own_sell ?? 0),
+                                $formatDiamond($team_sell ?? 0),
                             ],
                         ],
                         'updatedAt' => $updatedAt,
