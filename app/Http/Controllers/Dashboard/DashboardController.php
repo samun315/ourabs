@@ -47,6 +47,7 @@ class DashboardController extends Controller
 
         $data['transferred_today'] = $this->getTransferredTodaySum();
         [$data['own_sell'], $data['team_sell']] = $this->getDistributorSellSums();
+        [$data['admin_distributor_transfer'], $data['admin_sub_distributor_transfer']] = $this->getAdminTodayTransferSums();
         $data['recent_orders'] = OrderBalance::query()
             ->where('created_by', loggedInUserId())
             ->latest()
@@ -110,17 +111,7 @@ class DashboardController extends Controller
             return [0.0, 0.0];
         }
 
-        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
-        $now = Carbon::now($timezone);
-        $start = $now->copy()->setTime(10, 0, 1);
-        if ($now->lt($start)) {
-            $start->subDay();
-        }
-        $end = $start->copy()->addDay()->setTime(9, 59, 59);
-
-        $appTimezone = config('app.timezone', 'UTC');
-        $startAt = $start->timezone($appTimezone)->format('Y-m-d H:i:s');
-        $endAt = $end->timezone($appTimezone)->format('Y-m-d H:i:s');
+        [$startAt, $endAt] = $this->businessDayBounds();
 
         $sellerIds = User::query()
             ->where('role_id', (int) config('dashboard.sub_distributor_role_id', 3))
@@ -142,5 +133,59 @@ class DashboardController extends Controller
                 ->sum('amount');
 
         return [$ownSell, $teamSell];
+    }
+
+    /**
+     * Admin today transfer is end-user diamonds with status Transferred.
+     * Distributor and sub-distributor are split by the sender's role.
+     * The window is 10:00:01 through 09:59:59 the next morning.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function getAdminTodayTransferSums(): array
+    {
+        $roleId = (int) (Auth::user()->role_id ?? 0);
+        if ($roleId !== 1) {
+            return [0.0, 0.0];
+        }
+
+        $distributorRoleId = (int) config('dashboard.distributor_role_id', 2);
+        $subDistributorRoleId = (int) config('dashboard.sub_distributor_role_id', 3);
+        [$startAt, $endAt] = $this->businessDayBounds();
+
+        $sums = EndUserBalance::query()
+            ->join('users', 'users.id', '=', 'end_user_balance_transfers.created_by')
+            ->where('end_user_balance_transfers.status', 'Transferred')
+            ->whereBetween('end_user_balance_transfers.created_at', [$startAt, $endAt])
+            ->whereIn('users.role_id', [$distributorRoleId, $subDistributorRoleId])
+            ->groupBy('users.role_id')
+            ->selectRaw('users.role_id, SUM(end_user_balance_transfers.amount) as transfer_amount')
+            ->pluck('transfer_amount', 'role_id');
+
+        return [
+            (float) ($sums[$distributorRoleId] ?? 0),
+            (float) ($sums[$subDistributorRoleId] ?? 0),
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function businessDayBounds(): array
+    {
+        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
+        $now = Carbon::now($timezone);
+        $start = $now->copy()->setTime(10, 0, 1);
+        if ($now->lt($start)) {
+            $start->subDay();
+        }
+        $end = $start->copy()->addDay()->setTime(9, 59, 59);
+
+        $appTimezone = config('app.timezone', 'UTC');
+
+        return [
+            $start->timezone($appTimezone)->format('Y-m-d H:i:s'),
+            $end->timezone($appTimezone)->format('Y-m-d H:i:s'),
+        ];
     }
 }

@@ -3,6 +3,8 @@
 @section('page_css')
     <link href="{{ asset('assets/custom/css/balanceAdjust/style.css') }}?v={{ filemtime(public_path('assets/custom/css/balanceAdjust/style.css')) }}"
         rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/custom/css/transferSubDistributor/style.css') }}?v={{ filemtime(public_path('assets/custom/css/transferSubDistributor/style.css')) }}"
+        rel="stylesheet" type="text/css" />
 @endsection
 @section('content')
     <x-toolbar-component title="Adjust Balance list" :breadcrumbs="[

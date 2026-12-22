@@ -81,6 +81,7 @@ class BalanceAdjustService
 
         $query = BalanceAdjust::query()
             ->leftJoin('users', 'balance_adjust.user_id', '=', 'users.id')
+            ->leftJoin('users as agents', 'balance_adjust.created_by', '=', 'agents.id')
             ->where(function ($query) use ($searchKeyword) {
                 $query->where(function ($q) use ($searchKeyword) {
                     $q->where('type', 'like', "%$searchKeyword%")
@@ -89,7 +90,7 @@ class BalanceAdjustService
                         ->orWhere('users.phone', 'like', "%$searchKeyword%");
                 });
             })
-            ->select('balance_adjust.*', 'users.role_id', 'users.full_name', 'users.phone', 'users.email')->latest();
+            ->select('balance_adjust.*', 'users.role_id', 'users.full_name', 'users.phone', 'users.email', 'agents.full_name as agent_name')->latest();
 
         return Datatables::of($query)
             ->addIndexColumn()

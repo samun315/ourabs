@@ -13,6 +13,11 @@ const BASE_URL = window.location.origin + "/users";
 let search = $("#search");
 let role_id = $("#kt_search_role_id");
 let search_user_id = $("#kt_search_user_id");
+const requestedRoleId = new URLSearchParams(window.location.search).get("role_id");
+
+if (requestedRoleId && role_id.find('option[value="' + requestedRoleId + '"]').length) {
+    role_id.val(requestedRoleId);
+}
 
 let validate = selectedForm.validate({
     rules: {

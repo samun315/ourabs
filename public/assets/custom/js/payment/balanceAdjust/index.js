@@ -58,9 +58,46 @@ if (selectedForm.length) {
     });
 }
 
+function presetUserId() {
+    const $user = $("#kt_user_id");
+    if (!$user.length || $user.is("select")) {
+        return "";
+    }
+
+    return $user.val() || "";
+}
+
+function loadAccountBalance(userId) {
+    if (!userId) {
+        return;
+    }
+
+    $.ajax({
+        url: BASE_URL + "/get-account-data/" + userId,
+        type: "GET",
+        success: function (response) {
+            loader(selectedForm, false);
+            let accountData = response.account;
+
+            if (
+                response?.success &&
+                response?.statusCode === 200 &&
+                accountData
+            ) {
+                $("#kt_current_balance").val(accountData.current_balance);
+            }
+        },
+    });
+}
+
 function formReset() {
     $("#submitForm").trigger("reset");
     $("#kt_type").val("").trigger("change");
+
+    if (presetUserId()) {
+        return;
+    }
+
     $("#kt_user_id").val("").trigger("change");
 }
 
@@ -278,33 +315,60 @@ $(document).on("click", ".showBalanceAdjustBtn", function () {
         return;
     }
 
-    $("#modal_adjust_id").text(rowData.id ?? "");
-    $("#modal_adjust_user").html(rowData.user ?? "");
-    $("#modal_adjust_amount").text(rowData.balance ?? "");
-    $("#modal_adjust_type").html(getAdjustStatusBadgeHtml(rowData.type));
-    $("#modal_adjust_created_on").text(formatModalDate(rowData.created_at));
+    const amount = String(rowData.balance ?? "").replace(/<[^>]*>/g, "").trim();
+    const typeKey = String(rowData.type ?? "").toLowerCase();
+    const status = typeKey === "debit" || typeKey === "minus" ? "MINUS" : "TRANSFERRED";
 
-    $("#showBalanceAdjustDetailModal").modal("show");
+    $("#modal_adjust_user").text(rowData.full_name || "");
+    $("#modal_adjust_agent").text(rowData.agent_name || "");
+    $("#modal_adjust_amount").text(amount);
+    $("#modal_adjust_total").text(amount);
+    $("#modal_adjust_type").text(status);
+    $("#modal_adjust_created_on").text(formatReceiptDate(rowData.created_at));
+
+    document.getElementById("adjustReceipt").hidden = false;
 });
 
-$("#kt_user_id").on("change", function () {
-    let user_id = $(this).val();
-    $.ajax({
-        url: BASE_URL + "/get-account-data/" + user_id,
-        type: "GET",
-        success: function (response) {
-            loader(selectedForm, false);
-            let accountData = response.account;
+function formatReceiptDate(data) {
+    if (!data) return "";
 
-            if (
-                response?.success &&
-                response?.statusCode === 200 &&
-                accountData
-            ) {
-                $("#kt_current_balance").val(accountData.current_balance);
-            }
-        },
+    const date = new Date(data);
+    if (Number.isNaN(date.getTime())) return String(data).slice(0, 10);
+
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const day = date.getDate().toString().padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+const adjustReceipt = document.getElementById("adjustReceipt");
+if (adjustReceipt) {
+    const closeAdjustReceipt = function () {
+        adjustReceipt.hidden = true;
+    };
+
+    document.getElementById("adjustReceiptClose").addEventListener("click", closeAdjustReceipt);
+    document.getElementById("adjustReceiptBackdrop").addEventListener("click", closeAdjustReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !adjustReceipt.hidden) {
+            closeAdjustReceipt();
+        }
     });
+}
+
+$("#kt_user_id").on("change", function () {
+    loadAccountBalance($(this).val());
+});
+
+$(function () {
+    const userId = presetUserId();
+    if (!userId) {
+        return;
+    }
+
+    loadAccountBalance(userId);
+    openModal();
 });
 
 $("#kt_balance").on("keyup", function () {

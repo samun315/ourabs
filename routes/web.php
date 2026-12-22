@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Dashboard\AdminDistributorController;
+use App\Http\Controllers\Dashboard\AdminSubDistributorController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\TeamSellerController;
 use App\Http\Controllers\User\UserController;
@@ -62,5 +64,9 @@ Route::middleware(['web'])->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('dashboard/team-sellers', [TeamSellerController::class, 'index'])->name('dashboard.team-sellers');
         Route::get('dashboard/team-sellers/{seller}/history', [TeamSellerController::class, 'history'])->whereNumber('seller')->name('dashboard.team-sellers.history');
+        Route::get('dashboard/sub-distributors', [AdminSubDistributorController::class, 'index'])->name('dashboard.admin.sub-distributors');
+        Route::get('dashboard/sub-distributors/{seller}/history', [AdminSubDistributorController::class, 'history'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.history');
+        Route::get('dashboard/distributors', [AdminDistributorController::class, 'index'])->name('dashboard.admin.distributors');
+        Route::get('dashboard/distributors/{seller}/history', [AdminDistributorController::class, 'history'])->whereNumber('seller')->name('dashboard.admin.distributors.history');
     });
 });

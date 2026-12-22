@@ -7,7 +7,10 @@
 @endsection
 @section('content')
     @php
-        $packages = collect($diamonds ?? [])->sortBy(fn ($diamond) => (float) $diamond->amount)->values();
+        $packages = collect($diamonds ?? [])
+            ->reject(fn ($diamond) => (float) $diamond->amount == 20000)
+            ->sortBy(fn ($diamond) => (float) $diamond->amount)
+            ->values();
         $balance = (float) ($account?->current_balance ?? 0);
         $balanceLabel = abs($balance - round($balance)) < 0.00001
             ? number_format($balance, 0)

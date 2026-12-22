@@ -42,13 +42,35 @@
                     @php
                         $adminActions = [];
 
-                        if (auth()->user()->can('report.total.diamond.index')) {
+                        $adminActions[] = [
+                            'url' => route('dashboard.admin.distributors'),
+                            'icon' => 'fas fa-user',
+                            'tone' => 'violet',
+                            'label' => 'Distributor',
+                        ];
+
+                        $adminActions[] = [
+                            'url' => route('dashboard.admin.sub-distributors'),
+                            'icon' => 'fas fa-users',
+                            'tone' => 'violet',
+                            'label' => 'Subdistributor',
+                        ];
+
+                        if (auth()->user()->can('report.transaction.history.index')) {
                             $adminActions[] = [
-                                'url' => route('report.total.diamond.index'),
-                                'icon' => 'fas fa-gem',
-                                'tone' => 'gold',
-                                'label' => 'Total Balance',
-                                //'count' => $formatDiamond($total_balance),
+                                'url' => route('report.transaction.history.index'),
+                                'icon' => 'fas fa-clock',
+                                'tone' => 'violet',
+                                'label' => 'History',
+                            ];
+                        }
+
+                        if (auth()->user()->can('marchant.sub-distributor.balance.request.approve.index')) {
+                            $adminActions[] = [
+                                'url' => route('marchant.sub-distributor.balance.request.approve.index'),
+                                'icon' => 'fas fa-history',
+                                'tone' => 'violet',
+                                'label' => 'All History',
                             ];
                         }
 
@@ -56,39 +78,18 @@
                             $adminActions[] = [
                                 'url' => route('marchant.order.balance.approve.index'),
                                 'icon' => 'fas fa-shopping-cart',
-                                'tone' => 'orange',
+                                'tone' => 'violet',
                                 'label' => 'Pending Order',
                                 'count' => $pending_order,
                             ];
                         }
 
-                        if (auth()->user()->can('marchant.balance.request.approve.index')) {
+                        if (auth()->user()->can('payment.manual.gateway.index')) {
                             $adminActions[] = [
-                                'url' => route('marchant.balance.request.approve.index'),
-                                'icon' => 'fas fa-file-alt',
-                                'tone' => 'blue',
-                                'label' => 'Pending Request',
-                                'count' => $pending_request,
-                            ];
-                        }
-
-                        if (auth()->user()->can('marchant.request.approve.whitelist.index')) {
-                            $adminActions[] = [
-                                'url' => route('marchant.request.approve.whitelist.index'),
-                                'icon' => 'fas fa-mobile-alt',
-                                'tone' => 'green',
-                                'label' => 'Pending Whitelist',
-                                'count' => $pending_whitelist,
-                            ];
-                        }
-
-                        if (auth()->user()->can('marchant.sub-distributor.balance.request.approve.index')) {
-                            $adminActions[] = [
-                                'url' => route('marchant.sub-distributor.balance.request.approve.index'),
-                                'icon' => 'fas fa-exchange-alt',
+                                'url' => route('payment.manual.gateway.index'),
+                                'icon' => 'fas fa-credit-card',
                                 'tone' => 'violet',
-                                'label' => "Today's Transfer",
-                                'count' => $formatDiamond($todays_transfer_balance),
+                                'label' => 'Gateway',
                             ];
                         }
                     @endphp
@@ -102,10 +103,14 @@
                             : null,
                         'profile' => null,
                         'actions' => $adminActions,
-                        'columns' => ['Time', 'Pending Orders', 'Pending Requests', 'Whitelist'],
+                        'columns' => ['Time', 'Total', 'Distributor', 'Sub-distributor'],
                         'rows' => [
-                            ['Today', $pending_order, $pending_request, $pending_whitelist],
-                            ["Today's Transfer", $formatDiamond($todays_transfer_balance), '—', '—'],
+                            [
+                                'Today',
+                                $formatDiamond(($admin_distributor_transfer ?? 0) + ($admin_sub_distributor_transfer ?? 0)),
+                                $formatDiamond($admin_distributor_transfer ?? 0),
+                                $formatDiamond($admin_sub_distributor_transfer ?? 0),
+                            ],
                         ],
                         'updatedAt' => $updatedAt,
                     ])
@@ -120,42 +125,45 @@
                             [
                                 'url' => route('marchant.sub-distributor.balance.request.create'),
                                 'icon' => 'fas fa-gem',
-                                'tone' => 'gold',
+                                'tone' => 'violet',
                                 'label' => 'Transfer Diamonds',
-                                //'count' => $user_request ?? 0,
+                                'hint' => 'Send diamonds',
                             ],
                             [
                                 'url' => route('marchant.order.balance.create'),
-                                'icon' => 'fas fa-dollar-sign',
-                                'tone' => 'green',
+                                'icon' => 'fas fa-plus',
+                                'tone' => 'violet',
                                 'label' => 'Diamonds Purchase',
-                                //'count' => $user_order ?? 0,
+                                'hint' => 'Add diamonds',
                             ],
                             [
                                 'url' => route('marchant.order.balance.index'),
                                 'icon' => 'fas fa-exchange-alt',
-                                'tone' => 'blue',
+                                'tone' => 'violet',
                                 'label' => 'Purchase History',
-                                //'count' => $formatDiamond($transferred_today ?? 0),
+                                'hint' => 'Order list',
                             ],
                             [
                                 'url' => route('marchant.sub-distributor.balance.request.index'),
-                                'icon' => 'fas fa-gift',
+                                'icon' => 'fas fa-clock',
                                 'tone' => 'violet',
                                 'label' => 'History',
+                                'hint' => 'Transactions',
                             ],
                             [
                                 'url' => route('dashboard.team-sellers'),
-                                'icon' => 'fas fa-user-friends',
-                                'tone' => 'teal',
+                                'icon' => 'fas fa-user',
+                                'tone' => 'violet',
                                 'label' => 'Team Sellers',
+                                'hint' => 'Your network',
                                 'count' => $team_seller_count ?? 0,
                             ],
                             [
                                 'url' => route('marchant.transfer.balance.sub-distributor.index'),
                                 'icon' => 'fas fa-history',
-                                'tone' => 'orange',
+                                'tone' => 'violet',
                                 'label' => 'Subdistributor History',
+                                'hint' => 'Transfer list',
                             ],
                         ],
                         'columns' => ['Time', 'Own sell', 'Team sell'],

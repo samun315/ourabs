@@ -31,6 +31,18 @@ class BalanceAdjustController extends Controller
 
         //$data['users'] = User::query()->where(['active' => 'YES', 'role_id' => 2])->get();
         $data['users'] = User::query()->where(['active' => 'YES'])->whereIn('role_id', [2, 3])->get();
+        $data['presetUser'] = null;
+
+        $presetUserId = (int) $request->query('user_id');
+        if ($presetUserId > 0) {
+            $data['presetUser'] = User::query()
+                ->where('id', $presetUserId)
+                ->whereIn('role_id', [
+                    (int) config('dashboard.distributor_role_id', 2),
+                    (int) config('dashboard.sub_distributor_role_id', 3),
+                ])
+                ->first(['id', 'full_name']);
+        }
 
         return view('payment.balanceAdjust.index', $data);
     }

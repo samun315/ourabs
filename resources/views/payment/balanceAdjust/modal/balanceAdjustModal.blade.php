@@ -31,18 +31,24 @@
                                     <input type="text" hidden id="kt_current_balance" value="">
                                     <div class="col-md-12 fv-row mb-5">
                                         <label class="required fs-5 fw-bold mb-2">User</label>
-                                        <select name="user_id" id="kt_user_id"
-                                            class="form-select form-select-solid @error('user_id') is-invalid @enderror"
-                                            data-control="select2" data-placeholder="Select User"
-                                            data-dropdown-parent="#showModal" required>
-                                            <option value=""></option>
-                                            @foreach ($users as $user)
-                                                <option value="{{ $user?->id }}"
-                                                    @if (old('user_id') == $user?->id) selected @endif>
-                                                    {{ $user?->user_name }} | {{ $user?->full_name }} |
-                                                    {{ $user?->email }} | {{ $user?->phone }}</option>
-                                            @endforeach
-                                        </select>
+                                        @if (!empty($presetUser))
+                                            <input type="text" class="form-control form-control-solid"
+                                                value="{{ $presetUser->full_name }}" readonly tabindex="-1">
+                                            <input type="hidden" name="user_id" id="kt_user_id" value="{{ $presetUser->id }}">
+                                        @else
+                                            <select name="user_id" id="kt_user_id"
+                                                class="form-select form-select-solid @error('user_id') is-invalid @enderror"
+                                                data-control="select2" data-placeholder="Select User"
+                                                data-dropdown-parent="#showModal" required>
+                                                <option value=""></option>
+                                                @foreach ($users as $user)
+                                                    <option value="{{ $user?->id }}"
+                                                        @if (old('user_id') == $user?->id) selected @endif>
+                                                        {{ $user?->user_name }} | {{ $user?->full_name }} |
+                                                        {{ $user?->email }} | {{ $user?->phone }}</option>
+                                                @endforeach
+                                            </select>
+                                        @endif
                                         @error('user_id')
                                             <span class="text-danger mt-2">{{ $message }}</span>
                                         @enderror

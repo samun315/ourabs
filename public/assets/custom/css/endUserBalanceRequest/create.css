@@ -273,13 +273,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    min-height: 118px;
-    padding: 12px 6px 10px;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    min-height: 0;
+    padding: 8px 6px;
     border: 1.5px solid transparent;
     border-radius: 16px;
     background: #ffffff;
     box-shadow: 0 6px 16px rgba(16, 24, 40, 0.06);
+    text-align: center;
     cursor: pointer;
 }
 
@@ -328,14 +332,20 @@
 }
 
 .gift-card__amount {
+    justify-content: center;
+    width: 100%;
     color: #344054;
     font-size: 13px;
     font-weight: 600;
+    text-align: center;
 }
 
 .gift-card__price {
+    justify-content: center;
+    width: 100%;
     color: #98a2b3;
     font-size: 12px;
+    text-align: center;
 }
 
 .gift-gem {
@@ -588,7 +598,7 @@
     }
 
     .gift-card {
-        min-height: 108px;
+        min-height: 0;
         padding-inline: 4px;
     }
 
@@ -608,5 +618,64 @@
 
     .gift-confirm {
         padding: 0 12px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    body:has(.gift-sheet) #kt_content_container {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .gift-sheet {
+        margin: 0 auto;
+        padding: 8px 4px 88px;
+        overflow: visible;
+    }
+
+    .gift-section {
+        margin-top: 12px;
+    }
+
+    .gift-label {
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .gift-grid {
+        gap: 8px;
+    }
+
+    .gift-card {
+        aspect-ratio: 1 / 1;
+        padding: 6px 4px;
+        gap: 2px;
+        border-radius: 12px;
+    }
+
+    .gift-card__art {
+        width: 32px;
+        height: 24px;
+    }
+
+    .gift-card__art img {
+        width: 30px;
+        height: 22px;
+    }
+
+    .gift-card__amount {
+        font-size: 12px;
+    }
+
+    .gift-card__price {
+        font-size: 11px;
+    }
+
+    .gift-dock {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 12px -4px 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     }
 }

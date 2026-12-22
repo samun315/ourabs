@@ -41,9 +41,6 @@
                 <dd id="order_status"></dd>
             </div>
         </dl>
-        <a id="link_image" class="order-receipt__photo" target="_blank">
-            <img id="uploaded_photo" src="" alt="Uploaded attachment">
-        </a>
         <button type="button" class="transfer-success__close" id="orderReceiptClose">Done</button>
     </div>
 </div>

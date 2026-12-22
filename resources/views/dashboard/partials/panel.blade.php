@@ -49,10 +49,15 @@
                     <span class="abs-dash__icon abs-dash__icon--{{ $action['tone'] }}">
                         <i class="{{ $action['icon'] }}" aria-hidden="true"></i>
                     </span>
-                    <span class="abs-dash__action-label">
-                        {{ $action['label'] }}
-                        @if (isset($action['count']))
-                            <span class="abs-dash__count">({{ $action['count'] }})</span>
+                    <span class="abs-dash__action-copy">
+                        <span class="abs-dash__action-label">
+                            {{ $action['label'] }}
+                            @if (isset($action['count']))
+                                <span class="abs-dash__count">({{ $action['count'] }})</span>
+                            @endif
+                        </span>
+                        @if (!empty($action['hint']))
+                            <span class="abs-dash__action-hint">{{ $action['hint'] }}</span>
                         @endif
                     </span>
                 </a>

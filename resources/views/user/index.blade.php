@@ -53,7 +53,7 @@
                                                 class="form-select form-select-solid role_id">
                                                 <option value=""></option>
                                                 @foreach ($userRoles as $userRole)
-                                                    <option value="{{ $userRole?->role_id }}">
+                                                    <option value="{{ $userRole?->role_id }}" @selected((string) request('role_id') === (string) $userRole?->role_id)>
                                                         {{ $userRole?->role_name }}</option>
                                                 @endforeach
                                             </select>

@@ -1,41 +1,49 @@
-<div class="modal fade" tabindex="-1" id="showBalanceAdjustDetailModal" data-keyboard="false" data-bs-backdrop="static">
-    <div class="modal-dialog modal-md modal-dialog-centered">
-        <div class="modal-content adjust-detail-modal">
-            <div class="modal-header border-0 pb-0">
-                <h3 class="adjust-detail-title">Adjust Balance Information</h3>
-                <div class="btn btn-icon btn-sm btn-active-light-primary ms-2" data-bs-dismiss="modal"
-                    aria-label="Close">
-                    <i class="fas fa-times"></i>
-                </div>
-            </div>
-
-            <div class="modal-body pt-3">
-                <div class="adjust-detail-info">
-                    <div class="adjust-detail-row">
-                        <span class="adjust-detail-label">ID</span>
-                        <span class="adjust-detail-value" id="modal_adjust_id"></span>
-                    </div>
-                    <div class="adjust-detail-row">
-                        <span class="adjust-detail-label">User</span>
-                        <span class="adjust-detail-value" id="modal_adjust_user"></span>
-                    </div>
-                    <div class="adjust-detail-row">
-                        <span class="adjust-detail-label">Amount</span>
-                        <span class="adjust-detail-value">
-                            <span id="modal_adjust_amount"></span>
-                            <i class="fas fa-gem adjust-diamond-icon" title="Diamond"></i>
-                        </span>
-                    </div>
-                    <div class="adjust-detail-row">
-                        <span class="adjust-detail-label">Status</span>
-                        <span class="adjust-detail-value" id="modal_adjust_type"></span>
-                    </div>
-                    <div class="adjust-detail-row">
-                        <span class="adjust-detail-label">Created On</span>
-                        <span class="adjust-detail-value" id="modal_adjust_created_on"></span>
-                    </div>
-                </div>
-            </div>
+<div class="transfer-success" id="adjustReceipt" hidden>
+    <div class="transfer-success__backdrop" id="adjustReceiptBackdrop"></div>
+    <div class="transfer-success__dialog" role="dialog" aria-modal="true" aria-labelledby="adjustReceiptTitle">
+        <div class="transfer-success__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="20" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                <path d="M15 24.5l6 6 12-13" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </div>
+        <h2 class="transfer-success__title" id="adjustReceiptTitle">Successful</h2>
+        <dl class="transfer-success__rows">
+            <div>
+                <dt>Gift recipient</dt>
+                <dd id="modal_adjust_user"></dd>
+            </div>
+            <div>
+                <dt>Gift value</dt>
+                <dd>
+                    <img class="transfer-success__gem" src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
+                    <span id="modal_adjust_amount"></span>
+                </dd>
+            </div>
+            <div>
+                <dt>Quantity</dt>
+                <dd>×1</dd>
+            </div>
+            <div>
+                <dt>Gift agent</dt>
+                <dd id="modal_adjust_agent"></dd>
+            </div>
+            <div>
+                <dt>Sent</dt>
+                <dd id="modal_adjust_created_on"></dd>
+            </div>
+            <div>
+                <dt>Total</dt>
+                <dd>
+                    <img class="transfer-success__gem" src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
+                    <span id="modal_adjust_total"></span>
+                </dd>
+            </div>
+            <div>
+                <dt>Status</dt>
+                <dd id="modal_adjust_type"></dd>
+            </div>
+        </dl>
+        <button type="button" class="transfer-success__close" id="adjustReceiptClose">Done</button>
     </div>
 </div>
