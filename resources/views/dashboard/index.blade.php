@@ -185,21 +185,26 @@
                         'profile' => $profile,
                         'actions' => [
                             [
-                                'url' => route('marchant.sub-distributor.balance.request.index'),
+                                'url' => route('marchant.sub-distributor.balance.request.create'),
                                 'icon' => 'fas fa-gem',
-                                'tone' => 'gold',
-                                'label' => 'Transferred Today',
-                                'count' => $formatDiamond($transferred_today ?? 0),
+                                'tone' => 'violet',
+                                'label' => 'Send Diamond',
                             ],
                             [
                                 'url' => route('marchant.sub-distributor.balance.request.index'),
-                                'icon' => 'fas fa-gift',
-                                'tone' => 'teal',
-                                'label' => 'Send Diamond to End User',
+                                'icon' => 'fas fa-clock',
+                                'tone' => 'violet',
+                                'label' => 'History',
+                            ],
+                            [
+                                'url' => route('marchant.transfer.balance.sub-distributor.index'),
+                                'icon' => 'fas fa-exchange-alt',
+                                'tone' => 'violet',
+                                'label' => 'Purchase History',
                             ],
                         ],
-                        'columns' => ['Time', 'Requests', 'Transferred'],
-                        'rows' => [['Today', $user_request ?? 0, $formatDiamond($transferred_today ?? 0)]],
+                        'columns' => ['Time', 'Transferred'],
+                        'rows' => [['Today', $formatDiamond($transferred_today ?? 0)]],
                         'updatedAt' => $updatedAt,
                     ])
                 @endcan
@@ -207,8 +212,14 @@
                 <section class="abs-dash__panel abs-dash__orders">
                     <div class="abs-dash__orders-head">
                         <h2>Last 10 Orders</h2>
-                        @can('marchant.order.balance.index')
-                            <a href="{{ route('marchant.order.balance.index') }}">View all</a>
+                        @can('dashboard.sub.distributor')
+                            @can('marchant.sub-distributor.balance.request.index')
+                                <a href="{{ route('marchant.sub-distributor.balance.request.index') }}">View all</a>
+                            @endcan
+                        @else
+                            @can('marchant.order.balance.index')
+                                <a href="{{ route('marchant.order.balance.index') }}">View all</a>
+                            @endcan
                         @endcan
                     </div>
                     <div class="card">
@@ -218,8 +229,13 @@
                                     <thead>
                                         <tr>
                                             <th scope="col">ID</th>
-                                            <th scope="col">Amount</th>
-                                            <th scope="col">Diamond</th>
+                                            @can('dashboard.sub.distributor')
+                                                <th scope="col">User</th>
+                                                <th scope="col">Diamond</th>
+                                            @else
+                                                <th scope="col">Amount</th>
+                                                <th scope="col">Diamond</th>
+                                            @endcan
                                             <th scope="col">Status</th>
                                             <th scope="col">
                                                 <span class="d-none d-md-inline">Created Time</span>
@@ -232,6 +248,44 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        @can('dashboard.sub.distributor')
+                                            @forelse ($recent_transfers as $transfer)
+                                                @php
+                                                    $statusKey = strtolower((string) $transfer->status);
+                                                    $badgeClass = in_array($statusKey, ['transferred', 'failed', 'pending', 'processing', 'cancelled'], true)
+                                                        ? $statusKey
+                                                        : 'cancelled';
+                                                    $recipient = $transfer->imo_id ?: $transfer->phone_number;
+                                                    $amount = (float) $transfer->amount;
+                                                    $amountLabel = abs($amount - round($amount)) < 0.00001
+                                                        ? number_format($amount, 0)
+                                                        : number_format($amount, 2);
+                                                    $sentAt = \Carbon\Carbon::parse($transfer->created_at)->timezone('Asia/Dhaka');
+                                                @endphp
+                                                <tr>
+                                                    <td>{{ $transfer->balance_transfer_id }}</td>
+                                                    <td>{{ $recipient }}</td>
+                                                    <td>{{ $amountLabel }}</td>
+                                                    <td>
+                                                        <span class="status-badge {{ $badgeClass }}">{{ strtoupper((string) $transfer->status) }}</span>
+                                                    </td>
+                                                    <td>{{ $sentAt->format('Y-m-d h:i A') }}</td>
+                                                    <td>
+                                                        <button type="button" class="btn-show showTransferBtn"
+                                                            data-recipient="{{ $recipient }}"
+                                                            data-amount="{{ $amountLabel }}"
+                                                            data-sent="{{ $sentAt->format('Y-m-d') }}"
+                                                            data-status="{{ $transfer->status }}">
+                                                            <i class="fas fa-eye"></i><span class="btn-show-text"> Show</span>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            @empty
+                                                <tr>
+                                                    <td colspan="6">No orders yet.</td>
+                                                </tr>
+                                            @endforelse
+                                        @else
                                         @forelse ($recent_orders as $order)
                                             @php
                                                 $statusKey = strtolower((string) $order->status);
@@ -256,6 +310,7 @@
                                                 <td colspan="6">No orders yet.</td>
                                             </tr>
                                         @endforelse
+                                        @endcan
                                     </tbody>
                                 </table>
                             </div>
@@ -263,7 +318,11 @@
                     </div>
                 </section>
 
-                @include('marchant.order.modal.showOrderModal')
+                @can('dashboard.sub.distributor')
+                    @include('marchant.endUserBalanceRequest.modal.showBalanceModal')
+                @else
+                    @include('marchant.order.modal.showOrderModal')
+                @endcan
             </div>
         </div>
     </div>

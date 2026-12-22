@@ -54,6 +54,15 @@ class DashboardController extends Controller
             ->limit(10)
             ->get(['id', 'amount', 'diamond_quantity', 'status', 'created_at']);
 
+        $data['recent_transfers'] = collect();
+        if ((int) (Auth::user()->role_id ?? 0) === (int) config('dashboard.sub_distributor_role_id', 3)) {
+            $data['recent_transfers'] = EndUserBalance::query()
+                ->where('created_by', loggedInUserId())
+                ->orderByDesc('balance_transfer_id')
+                ->limit(10)
+                ->get(['balance_transfer_id', 'amount', 'imo_id', 'phone_number', 'status', 'created_at']);
+        }
+
         return view('dashboard.index', $data);
     }
 
@@ -90,10 +99,12 @@ class DashboardController extends Controller
                 ->sum('amount');
         }
 
+        [$startAt, $endAt] = $this->businessDayBounds();
+
         return (float) EndUserBalance::query()
             ->where('created_by', loggedInUserId())
             ->where('status', 'Transferred')
-            ->whereBetween('created_at', [$start, $end])
+            ->whereBetween('created_at', [$startAt, $endAt])
             ->sum('amount');
     }
 

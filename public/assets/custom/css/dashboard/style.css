@@ -467,8 +467,13 @@ a.abs-dash__amount-row:hover .abs-dash__amount {
     white-space: nowrap;
 }
 
-.abs-dash__orders-table .status-badge.paid {
+.abs-dash__orders-table .status-badge.paid,
+.abs-dash__orders-table .status-badge.transferred {
     background: #4ade80;
+}
+
+.abs-dash__orders-table .status-badge.processing {
+    background: #38bdf8;
 }
 
 .abs-dash__orders-table .status-badge.cancelled,

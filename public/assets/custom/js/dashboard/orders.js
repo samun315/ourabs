@@ -55,6 +55,34 @@ $(document).on("click", ".abs-dash .showOrderBtn", function () {
     });
 });
 
+$(document).on("click", ".abs-dash .showTransferBtn", function () {
+    const button = this;
+    const amount = button.getAttribute("data-amount") || "";
+
+    $("#modal_imo_id").text(button.getAttribute("data-recipient") || "");
+    $("#modal_amount").text(amount);
+    $("#modal_total").text(amount);
+    $("#modal_agent").text($("#showReceipt").attr("data-agent") || "");
+    $("#modal_created_on").text(button.getAttribute("data-sent") || "");
+    $("#modal_status").text(button.getAttribute("data-status") || "");
+    $("#showReceipt").removeAttr("hidden");
+});
+
+const showReceipt = document.getElementById("showReceipt");
+if (showReceipt) {
+    const closeShowReceipt = function () {
+        showReceipt.hidden = true;
+    };
+
+    document.getElementById("showReceiptClose").addEventListener("click", closeShowReceipt);
+    document.getElementById("showReceiptBackdrop").addEventListener("click", closeShowReceipt);
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !showReceipt.hidden) {
+            closeShowReceipt();
+        }
+    });
+}
+
 const orderReceipt = document.getElementById("orderReceipt");
 if (orderReceipt) {
     const closeOrderReceipt = function () {
