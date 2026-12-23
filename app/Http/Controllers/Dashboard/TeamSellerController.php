@@ -3,16 +3,29 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Common\Master\Diamond;
 use App\Models\Marchant\EndUserBalance;
+use App\Models\Marchant\Transfer;
+use App\Models\Payment\Account;
 use App\Models\User;
+use App\Services\Marchant\TransferSubDistributorService;
+use App\Services\Report\WeeklyAmountCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class TeamSellerController extends Controller
 {
+    public function __construct(
+        protected TransferSubDistributorService $transferSubDistributorService,
+        protected WeeklyAmountCalculator $weeklyAmountCalculator,
+    ) {}
+
     public function index(): View
     {
         Gate::authorize('dashboard.distributor');
@@ -72,6 +85,91 @@ class TeamSellerController extends Controller
         ]);
     }
 
+    public function transfer(int $seller): View|RedirectResponse
+    {
+        Gate::authorize('dashboard.distributor');
+        Gate::authorize('marchant.transfer.balance.sub-distributor.index');
+
+        $seller = $this->sellers()->firstWhere('id', $seller);
+
+        if (! $seller) {
+            abort(404);
+        }
+
+        if ($seller->active !== 'YES') {
+            return to_route('dashboard.team-sellers')
+                ->with('error', 'This subdistributor is inactive.');
+        }
+
+        return view('dashboard.team-sellers.transfer', [
+            'seller' => $seller,
+            'account' => Account::query()->where('user_id', Auth::user()->id)->first(),
+            'diamonds' => Diamond::query()->where('active', 'YES')->get(),
+        ]);
+    }
+
+    public function storeTransfer(Request $request, int $seller): RedirectResponse
+    {
+        Gate::authorize('dashboard.distributor');
+        Gate::authorize('marchant.transfer.balance.sub-distributor.index');
+
+        $seller = $this->sellers()->firstWhere('id', $seller);
+
+        if (! $seller) {
+            abort(404);
+        }
+
+        if ($seller->active !== 'YES') {
+            return to_route('dashboard.team-sellers')
+                ->with('error', 'This subdistributor is inactive.');
+        }
+
+        $validated = $request->validate([
+            'amount' => 'required|numeric|gt:0',
+        ]);
+
+        $account = Account::query()->where('user_id', Auth::user()->id)->first();
+        $amount = (float) $validated['amount'];
+
+        if (! $account || $amount > (float) $account->current_balance) {
+            return back()
+                ->withInput()
+                ->with('error', 'Insufficient balance to your account');
+        }
+
+        $transfer = $this->transferSubDistributorService->storeTransferBalance([
+            'transfer_to_user' => $seller->id,
+            'amount' => $amount,
+            'created_by' => loggedInUserId(),
+            'created_at' => createdAtDateConvertToDB(),
+        ]);
+
+        if (! $transfer instanceof Transfer) {
+            return back()
+                ->withInput()
+                ->with('error', 'Insufficient balance to your account');
+        }
+
+        $amountLabel = abs($amount - round($amount)) < 0.00001
+            ? number_format($amount, 0)
+            : number_format($amount, 2);
+        $sentAt = $transfer->created_at
+            ? Carbon::parse($transfer->created_at)
+                ->timezone(config('dashboard.transferred_today_timezone', 'Asia/Dhaka'))
+                ->format('Y-m-d')
+            : now(config('dashboard.transferred_today_timezone', 'Asia/Dhaka'))->format('Y-m-d');
+
+        return to_route('dashboard.team-sellers')
+            ->with('success', 'Transfer Balance Created successfully.')
+            ->with('team_transfer', [
+                'recipient' => $seller->full_name,
+                'amount' => $amountLabel,
+                'agent' => Auth::user()->full_name,
+                'sent' => $sentAt,
+                'status' => $transfer->status ?: 'Transferred',
+            ]);
+    }
+
     private function sellers(): Collection
     {
         return User::query()
@@ -96,44 +194,11 @@ class TeamSellerController extends Controller
             return collect();
         }
 
-        [$weekStart, $weekEnd] = $this->businessWeekBounds();
-
-        return EndUserBalance::query()
-            ->whereIn('created_by', $sellerIds)
-            ->where('status', 'Transferred')
-            ->whereBetween('created_at', [$weekStart, $weekEnd])
-            ->groupBy('created_by')
-            ->selectRaw('created_by, SUM(amount) as transfer_amount')
-            ->get()
-            ->keyBy('created_by');
-    }
-
-    /**
-     * Seven business days. Each day runs 10:00:01 through 09:59:59 the next morning.
-     * The week starts Monday 10:00:01 and ends the following Monday 09:59:59.
-     */
-    private function businessWeekBounds(): array
-    {
-        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
-        $now = Carbon::now($timezone);
-        $anchor = $now->copy();
-
-        if ($now->lt($now->copy()->setTime(10, 0, 1))) {
-            $anchor->subDay();
-        }
-
-        $weekStart = $anchor->copy()
-            ->startOfWeek(Carbon::MONDAY)
-            ->setTime(10, 0, 1);
-        $weekEnd = $weekStart->copy()
-            ->addDays(7)
-            ->setTime(9, 59, 59);
-
-        $appTimezone = config('app.timezone', 'UTC');
-
-        return [
-            $weekStart->timezone($appTimezone)->format('Y-m-d H:i:s'),
-            $weekEnd->timezone($appTimezone)->format('Y-m-d H:i:s'),
-        ];
+        return $this->weeklyAmountCalculator->groupedTotals(
+            EndUserBalance::query()
+                ->whereIn('created_by', $sellerIds)
+                ->where('status', 'Transferred'),
+            'created_by'
+        );
     }
 }

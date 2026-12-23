@@ -14,6 +14,7 @@
 
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-fluid">
+            @include('message')
             <div class="team-sellers team-sellers--distributors">
                 @if ($sellers->isNotEmpty())
                     <label class="team-sellers__search">
@@ -63,7 +64,7 @@
                             </button>
                             <a class="team-seller__history" href="{{ route('dashboard.admin.distributors.history', $seller->id) }}">History</a>
                             @can('payment.adjust.balance.index')
-                                <a class="team-seller__send" href="{{ route('payment.adjust.balance.index', ['user_id' => $seller->id]) }}">Send balance</a>
+                                <a class="team-seller__send" href="{{ route('dashboard.admin.distributors.send', $seller->id) }}">Send balance</a>
                             @endcan
                         </div>
                     </article>

@@ -5,6 +5,8 @@
 @section('page_css')
     <link href="{{ asset('assets/custom/css/dashboard/team-sellers.css') }}?v={{ filemtime(public_path('assets/custom/css/dashboard/team-sellers.css')) }}"
         rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/custom/css/transferSubDistributor/style.css') }}?v={{ filemtime(public_path('assets/custom/css/transferSubDistributor/style.css')) }}"
+        rel="stylesheet" type="text/css" />
 @endsection
 
 @section('content')
@@ -15,6 +17,7 @@
 
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-fluid">
+            @include('message')
             <div class="team-sellers team-sellers--team">
                 @forelse ($sellers as $seller)
                     @php
@@ -60,7 +63,7 @@
                             <a class="team-seller__history" href="{{ route('dashboard.team-sellers.history', $seller->id) }}">History</a>
                             @can('marchant.transfer.balance.sub-distributor.index')
                                 <a class="team-seller__transfer"
-                                    href="{{ route('marchant.transfer.balance.sub-distributor.index', ['transfer_to' => $seller->id]) }}">Team Transfer</a>
+                                    href="{{ route('dashboard.team-sellers.transfer', $seller->id) }}">Team Transfer</a>
                             @endcan
                         </div>
                     </article>
@@ -70,10 +73,51 @@
                     </div>
                 @endforelse
             </div>
+            @if ($receipt = session('team_transfer'))
+                <div class="transfer-success" id="transferSuccessModal">
+                    <div class="transfer-success__backdrop" id="transferSuccessBackdrop"></div>
+                    <div class="transfer-success__dialog" role="dialog" aria-modal="true" aria-labelledby="transferSuccessTitle">
+                        <div class="transfer-success__mark" aria-hidden="true">
+                            <svg viewBox="0 0 48 48">
+                                <circle cx="24" cy="24" r="20" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+                                <path d="M15 24.5l6 6 12-13" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="transfer-success__title" id="transferSuccessTitle">Successful</h2>
+                        <dl class="transfer-success__rows">
+                            <div>
+                                <dt>Recipient</dt>
+                                <dd>{{ $receipt['recipient'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Amount</dt>
+                                <dd>
+                                    <img class="transfer-success__gem" src="{{ asset('assets/custom/img/diamond.png') }}" alt="">
+                                    {{ $receipt['amount'] }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Sender</dt>
+                                <dd>{{ $receipt['agent'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Sent</dt>
+                                <dd>{{ $receipt['sent'] }}</dd>
+                            </div>
+                            <div>
+                                <dt>Status</dt>
+                                <dd>{{ $receipt['status'] }}</dd>
+                            </div>
+                        </dl>
+                        <button type="button" class="transfer-success__close" id="transferSuccessClose">Done</button>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 @endsection
 
 @section('page_script')
     <script src="{{ asset('assets/custom/js/dashboard/distributor-status.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/distributor-status.js')) }}"></script>
+    <script src="{{ asset('assets/custom/js/dashboard/team-seller-receipt.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/team-seller-receipt.js')) }}"></script>
 @endsection

@@ -65,11 +65,17 @@ Route::middleware(['web'])->group(function () {
         Route::get('dashboard/team-sellers', [TeamSellerController::class, 'index'])->name('dashboard.team-sellers');
         Route::get('dashboard/team-sellers/{seller}/history', [TeamSellerController::class, 'history'])->whereNumber('seller')->name('dashboard.team-sellers.history');
         Route::put('dashboard/team-sellers/{seller}/status', [TeamSellerController::class, 'updateStatus'])->whereNumber('seller')->name('dashboard.team-sellers.status');
+        Route::get('dashboard/team-sellers/{seller}/transfer', [TeamSellerController::class, 'transfer'])->whereNumber('seller')->name('dashboard.team-sellers.transfer');
+        Route::post('dashboard/team-sellers/{seller}/transfer', [TeamSellerController::class, 'storeTransfer'])->whereNumber('seller')->name('dashboard.team-sellers.transfer.store');
         Route::get('dashboard/sub-distributors', [AdminSubDistributorController::class, 'index'])->name('dashboard.admin.sub-distributors');
         Route::get('dashboard/sub-distributors/{seller}/history', [AdminSubDistributorController::class, 'history'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.history');
         Route::put('dashboard/sub-distributors/{seller}/status', [AdminSubDistributorController::class, 'updateStatus'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.status');
+        Route::get('dashboard/sub-distributors/{seller}/send', [AdminSubDistributorController::class, 'send'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.send');
+        Route::post('dashboard/sub-distributors/{seller}/send', [AdminSubDistributorController::class, 'storeSend'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.send.store');
         Route::get('dashboard/distributors', [AdminDistributorController::class, 'index'])->name('dashboard.admin.distributors');
         Route::get('dashboard/distributors/{seller}/history', [AdminDistributorController::class, 'history'])->whereNumber('seller')->name('dashboard.admin.distributors.history');
         Route::put('dashboard/distributors/{seller}/status', [AdminDistributorController::class, 'updateStatus'])->whereNumber('seller')->name('dashboard.admin.distributors.status');
+        Route::get('dashboard/distributors/{seller}/send', [AdminDistributorController::class, 'send'])->whereNumber('seller')->name('dashboard.admin.distributors.send');
+        Route::post('dashboard/distributors/{seller}/send', [AdminDistributorController::class, 'storeSend'])->whereNumber('seller')->name('dashboard.admin.distributors.send.store');
     });
 });

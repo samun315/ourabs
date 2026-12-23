@@ -3,16 +3,26 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Common\Master\Diamond;
 use App\Models\Marchant\EndUserBalance;
+use App\Models\Payment\Account;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Services\Payment\BalanceAdjustService;
+use App\Services\Report\WeeklyAmountCalculator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class AdminSubDistributorController extends Controller
 {
+    public function __construct(
+        protected WeeklyAmountCalculator $weeklyAmountCalculator,
+        protected BalanceAdjustService $balanceAdjustService,
+    ) {}
+
     public function index(): View
     {
         Gate::authorize('dashboard.admin');
@@ -72,6 +82,65 @@ class AdminSubDistributorController extends Controller
         ]);
     }
 
+    public function send(int $seller): View
+    {
+        Gate::authorize('dashboard.admin');
+        Gate::authorize('payment.adjust.balance.index');
+
+        $seller = $this->sellers()->firstWhere('id', $seller);
+
+        if (! $seller) {
+            abort(404);
+        }
+
+        return view('dashboard.sub-distributors.send', [
+            'seller' => $seller,
+            'diamonds' => Diamond::query()->where('active', 'YES')->get(),
+        ]);
+    }
+
+    public function storeSend(Request $request, int $seller): RedirectResponse
+    {
+        Gate::authorize('dashboard.admin');
+        Gate::authorize('payment.adjust.balance.index');
+
+        $seller = $this->sellers()->firstWhere('id', $seller);
+
+        if (! $seller) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'amount' => 'required|numeric|gt:0',
+            'type' => 'required|in:add,minus',
+        ]);
+
+        $account = Account::query()->where('user_id', $seller->id)->first();
+
+        if (! $account) {
+            return back()
+                ->withInput()
+                ->with('error', 'This subdistributor has no account.');
+        }
+
+        if ($validated['type'] === 'minus' && (float) $validated['amount'] > (float) $account->current_balance) {
+            return back()
+                ->withInput()
+                ->with('error', 'Insufficient balance to this account.');
+        }
+
+        $this->balanceAdjustService->storeAdjustBalance([
+            'user_id' => $seller->id,
+            'balance' => $validated['amount'],
+            'type' => $validated['type'],
+            'created_by' => loggedInUserId(),
+            'created_at' => createdAtDateConvertToDB(),
+        ]);
+
+        return to_route('dashboard.admin.sub-distributors')
+            ->with('success', 'Balance sent successfully.');
+    }
+
     private function sellers(): Collection
     {
         return User::query()
@@ -98,44 +167,11 @@ class AdminSubDistributorController extends Controller
             return collect();
         }
 
-        [$weekStart, $weekEnd] = $this->businessWeekBounds();
-
-        return EndUserBalance::query()
-            ->whereIn('created_by', $sellerIds)
-            ->where('status', 'Transferred')
-            ->whereBetween('created_at', [$weekStart, $weekEnd])
-            ->groupBy('created_by')
-            ->selectRaw('created_by, SUM(amount) as transfer_amount')
-            ->get()
-            ->keyBy('created_by');
-    }
-
-    /**
-     * Seven business days. Each day runs 10:00:01 through 09:59:59 the next morning.
-     * The week starts Monday 10:00:01 and ends the following Monday 09:59:59.
-     */
-    private function businessWeekBounds(): array
-    {
-        $timezone = config('dashboard.transferred_today_timezone', 'Asia/Dhaka');
-        $now = Carbon::now($timezone);
-        $anchor = $now->copy();
-
-        if ($now->lt($now->copy()->setTime(10, 0, 1))) {
-            $anchor->subDay();
-        }
-
-        $weekStart = $anchor->copy()
-            ->startOfWeek(Carbon::MONDAY)
-            ->setTime(10, 0, 1);
-        $weekEnd = $weekStart->copy()
-            ->addDays(7)
-            ->setTime(9, 59, 59);
-
-        $appTimezone = config('app.timezone', 'UTC');
-
-        return [
-            $weekStart->timezone($appTimezone)->format('Y-m-d H:i:s'),
-            $weekEnd->timezone($appTimezone)->format('Y-m-d H:i:s'),
-        ];
+        return $this->weeklyAmountCalculator->groupedTotals(
+            EndUserBalance::query()
+                ->whereIn('created_by', $sellerIds)
+                ->where('status', 'Transferred'),
+            'created_by'
+        );
     }
 }
