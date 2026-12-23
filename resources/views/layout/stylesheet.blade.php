@@ -34,11 +34,6 @@
     href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
 <!--end::Fonts-->
 
-<!--begin::Page Vendor Stylesheets(used by this page)-->
-<link href="{{ asset('assets/plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet" type="text/css"
-    {{ Sri::html('assets/plugins/custom/datatables/datatables.bundle.css') }} />
-<!--end::Page Vendor Stylesheets-->
-
 <!--begin::Global Stylesheets Bundle(used by all pages)-->
 <link nonce="{{ $cspNonce }}" href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet"
     type="text/css" {{ Sri::html('assets/plugins/global/plugins.bundle.css') }} />
@@ -46,13 +41,17 @@
     {{ Sri::html('assets/css/style.bundle.css') }} />
 <!--end::Global Stylesheets Bundle-->
 
+@unless (request()->routeIs('dashboard', 'dashboard.*', 'marchant.sub-distributor.balance.request.create'))
 <!-- DataTable css -->
 <link href="{{ asset('assets/plugins/custom/datatables/datatables.bundle.css') }}" rel="stylesheet" type="text/css"
     {{ Sri::html('assets/plugins/custom/datatables/datatables.bundle.css') }} />
+@endunless
 
+@unless (request()->routeIs('dashboard', 'dashboard.*', 'marchant.order.balance.approve.index', 'marchant.sub-distributor.balance.request.create'))
 <!-- Wait me css -->
 <link href="{{ asset('assets/plugins/global/waitMe/waitMe.min.css') }}" rel="stylesheet" type="text/css"
     {{ Sri::html('assets/plugins/global/waitMe/waitMe.min.css') }} />
+@endunless
 
 <!-- Custom Common css -->
 <link href="{{ asset('assets/custom/css/divider.css') }}" rel="stylesheet" type="text/css"

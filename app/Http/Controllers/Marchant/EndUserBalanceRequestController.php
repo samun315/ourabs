@@ -36,8 +36,8 @@ class EndUserBalanceRequestController extends Controller
         Gate::authorize('marchant.sub-distributor.balance.request.create');
 
         $userId = Auth::user()->id;
-        $data['account'] = Account::query()->where('user_id', $userId)->first();
-        $data['diamonds'] = Diamond::query()->where('active', 'YES')->get();
+        $data['account'] = Account::query()->where('user_id', $userId)->first(['current_balance']);
+        $data['diamonds'] = Diamond::query()->where('active', 'YES')->get(['amount', 'active']);
 
         return view('marchant.endUserBalanceRequest.create', $data);
     }

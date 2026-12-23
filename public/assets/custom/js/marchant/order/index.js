@@ -156,12 +156,12 @@ const getOrderStatusBadgeHtml = (data) => {
     if ($.fn.dataTable && $.fn.dataTable.ext && $.fn.dataTable.ext.buttons) {
         if ($.fn.dataTable.ext.buttons.excelHtml5) {
             $.fn.dataTable.ext.buttons.excelHtml5.available = function () {
-                return typeof window.JSZip !== "undefined";
+                return true;
             };
         }
         if ($.fn.dataTable.ext.buttons.pdfHtml5) {
             $.fn.dataTable.ext.buttons.pdfHtml5.available = function () {
-                return typeof window.pdfMake !== "undefined";
+                return true;
             };
         }
     }
@@ -173,6 +173,101 @@ const exportBodyFormat = {
         return String(data).replace(/<[^>]*>/g, "").trim();
     },
 };
+
+const exportLibBase = window.location.origin;
+let excelLibPromise = null;
+let pdfLibPromise = null;
+
+function loadExportScript(src) {
+    return new Promise(function (resolve, reject) {
+        const existing = document.querySelector('script[src="' + src + '"]');
+        if (existing) {
+            if (existing.dataset.loaded === "1") {
+                resolve();
+                return;
+            }
+            existing.addEventListener("load", function () {
+                resolve();
+            });
+            existing.addEventListener("error", reject);
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = function () {
+            script.dataset.loaded = "1";
+            resolve();
+        };
+        script.onerror = reject;
+        document.body.appendChild(script);
+    });
+}
+
+function disableAmdForExport() {
+    window.__dtDefineBackup = window.define;
+    if (typeof window.define === "function") {
+        window.define = undefined;
+    }
+    if (typeof window.require === "function" && window.require.amd) {
+        window.__dtRequireAmdBackup = window.require.amd;
+        window.require.amd = undefined;
+    }
+}
+
+function restoreAmdForExport() {
+    if (Object.prototype.hasOwnProperty.call(window, "__dtDefineBackup")) {
+        window.define = window.__dtDefineBackup;
+        delete window.__dtDefineBackup;
+    }
+    if (Object.prototype.hasOwnProperty.call(window, "__dtRequireAmdBackup")) {
+        if (window.require) {
+            window.require.amd = window.__dtRequireAmdBackup;
+        }
+        delete window.__dtRequireAmdBackup;
+    }
+    if (window.JSZip && window.jQuery && jQuery.fn.dataTable && jQuery.fn.dataTable.Buttons) {
+        jQuery.fn.dataTable.Buttons.jszip(window.JSZip);
+    }
+    if (window.pdfMake && window.jQuery && jQuery.fn.dataTable && jQuery.fn.dataTable.Buttons) {
+        jQuery.fn.dataTable.Buttons.pdfMake(window.pdfMake);
+    }
+}
+
+function ensureExcelLibrary() {
+    if (window.JSZip) {
+        return Promise.resolve();
+    }
+    if (!excelLibPromise) {
+        excelLibPromise = (async function () {
+            disableAmdForExport();
+            await loadExportScript(exportLibBase + "/assets/plugins/custom/datatables/export/jszip.min.js");
+            restoreAmdForExport();
+        })().catch(function (error) {
+            excelLibPromise = null;
+            throw error;
+        });
+    }
+    return excelLibPromise;
+}
+
+function ensurePdfLibrary() {
+    if (window.pdfMake) {
+        return Promise.resolve();
+    }
+    if (!pdfLibPromise) {
+        pdfLibPromise = (async function () {
+            disableAmdForExport();
+            await loadExportScript(exportLibBase + "/assets/plugins/custom/datatables/export/pdfmake.min.js");
+            await loadExportScript(exportLibBase + "/assets/plugins/custom/datatables/export/vfs_fonts.js");
+            restoreAmdForExport();
+        })().catch(function (error) {
+            pdfLibPromise = null;
+            throw error;
+        });
+    }
+    return pdfLibPromise;
+}
 
 let table = null;
 
@@ -243,13 +338,20 @@ if ($("#kt_table_order").length) {
                     format: exportBodyFormat,
                 },
                 action: function (e, dt, node, config) {
-                    if (!window.JSZip) {
-                        toastr.error("Excel library failed to load. Please refresh.");
-                        return;
-                    }
-                    $.fn.dataTable.Buttons.jszip(window.JSZip);
-                    const excel = $.fn.dataTable.ext.buttons.excelHtml5;
-                    excel.action.call(this, e, dt, node, $.extend({}, excel, config));
+                    const button = this;
+                    ensureExcelLibrary()
+                        .then(function () {
+                            if (!window.JSZip) {
+                                toastr.error("Excel library failed to load. Please refresh.");
+                                return;
+                            }
+                            $.fn.dataTable.Buttons.jszip(window.JSZip);
+                            const excel = $.fn.dataTable.ext.buttons.excelHtml5;
+                            excel.action.call(button, e, dt, node, $.extend({}, excel, config));
+                        })
+                        .catch(function () {
+                            toastr.error("Excel library failed to load. Please refresh.");
+                        });
                 },
             },
             {
@@ -263,13 +365,20 @@ if ($("#kt_table_order").length) {
                     format: exportBodyFormat,
                 },
                 action: function (e, dt, node, config) {
-                    if (!window.pdfMake) {
-                        toastr.error("PDF library failed to load. Please refresh.");
-                        return;
-                    }
-                    $.fn.dataTable.Buttons.pdfMake(window.pdfMake);
-                    const pdf = $.fn.dataTable.ext.buttons.pdfHtml5;
-                    pdf.action.call(this, e, dt, node, $.extend({}, pdf, config));
+                    const button = this;
+                    ensurePdfLibrary()
+                        .then(function () {
+                            if (!window.pdfMake) {
+                                toastr.error("PDF library failed to load. Please refresh.");
+                                return;
+                            }
+                            $.fn.dataTable.Buttons.pdfMake(window.pdfMake);
+                            const pdf = $.fn.dataTable.ext.buttons.pdfHtml5;
+                            pdf.action.call(button, e, dt, node, $.extend({}, pdf, config));
+                        })
+                        .catch(function () {
+                            toastr.error("PDF library failed to load. Please refresh.");
+                        });
                 },
             },
         ],
@@ -460,13 +569,20 @@ if ($("#kt_table_order_approval").length) {
                     format: exportBodyFormat,
                 },
                 action: function (e, dt, node, config) {
-                    if (!window.JSZip) {
-                        toastr.error("Excel library failed to load. Please refresh.");
-                        return;
-                    }
-                    $.fn.dataTable.Buttons.jszip(window.JSZip);
-                    const excel = $.fn.dataTable.ext.buttons.excelHtml5;
-                    excel.action.call(this, e, dt, node, $.extend({}, excel, config));
+                    const button = this;
+                    ensureExcelLibrary()
+                        .then(function () {
+                            if (!window.JSZip) {
+                                toastr.error("Excel library failed to load. Please refresh.");
+                                return;
+                            }
+                            $.fn.dataTable.Buttons.jszip(window.JSZip);
+                            const excel = $.fn.dataTable.ext.buttons.excelHtml5;
+                            excel.action.call(button, e, dt, node, $.extend({}, excel, config));
+                        })
+                        .catch(function () {
+                            toastr.error("Excel library failed to load. Please refresh.");
+                        });
                 },
             },
             {
@@ -480,13 +596,20 @@ if ($("#kt_table_order_approval").length) {
                     format: exportBodyFormat,
                 },
                 action: function (e, dt, node, config) {
-                    if (!window.pdfMake) {
-                        toastr.error("PDF library failed to load. Please refresh.");
-                        return;
-                    }
-                    $.fn.dataTable.Buttons.pdfMake(window.pdfMake);
-                    const pdf = $.fn.dataTable.ext.buttons.pdfHtml5;
-                    pdf.action.call(this, e, dt, node, $.extend({}, pdf, config));
+                    const button = this;
+                    ensurePdfLibrary()
+                        .then(function () {
+                            if (!window.pdfMake) {
+                                toastr.error("PDF library failed to load. Please refresh.");
+                                return;
+                            }
+                            $.fn.dataTable.Buttons.pdfMake(window.pdfMake);
+                            const pdf = $.fn.dataTable.ext.buttons.pdfHtml5;
+                            pdf.action.call(button, e, dt, node, $.extend({}, pdf, config));
+                        })
+                        .catch(function () {
+                            toastr.error("PDF library failed to load. Please refresh.");
+                        });
                 },
             },
         ],

@@ -5,8 +5,10 @@
 @section('page_css')
     <link href="{{ asset('assets/custom/css/dashboard/team-sellers.css') }}?v={{ filemtime(public_path('assets/custom/css/dashboard/team-sellers.css')) }}"
         rel="stylesheet" type="text/css" />
-    <link href="{{ asset('assets/custom/css/transferSubDistributor/style.css') }}?v={{ filemtime(public_path('assets/custom/css/transferSubDistributor/style.css')) }}"
-        rel="stylesheet" type="text/css" />
+    @if (session('team_transfer'))
+        <link href="{{ asset('assets/custom/css/transferSubDistributor/style.css') }}?v={{ filemtime(public_path('assets/custom/css/transferSubDistributor/style.css')) }}"
+            rel="stylesheet" type="text/css" />
+    @endif
 @endsection
 
 @section('content')
@@ -21,7 +23,7 @@
             <div class="team-sellers team-sellers--team">
                 @forelse ($sellers as $seller)
                     @php
-                        $avatar = !empty($seller->profile_img)
+                        $avatar = !empty($seller->profile_img) && is_file(public_path('uploads/user/profile/' . $seller->profile_img))
                             ? asset('uploads/user/profile/' . $seller->profile_img)
                             : asset('assets/media/avatars/300-1.jpg');
                         $balance = (float) ($seller->current_balance ?? 0);

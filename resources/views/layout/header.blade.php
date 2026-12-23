@@ -773,12 +773,13 @@
                     <!--begin::Menu wrapper-->
                     <div class="cursor-pointer symbol symbol-30px symbol-md-40px" data-kt-menu-trigger="click"
                         data-kt-menu-attach="parent" data-kt-menu-placement="bottom-end">
-                        @if (getLoggedInUserInfo('logged_session_data.profile_img'))
-                            <img alt="Logo"
-                                src="{{ asset('uploads/user/profile/' . getLoggedInUserInfo('logged_session_data.profile_img')) }}" />
-                        @else
-                            <img src="{{ asset('assets/media/avatars/300-1.jpg') }}" alt="user" />
-                        @endif
+                        @php
+                            $loggedProfileImg = getLoggedInUserInfo('logged_session_data.profile_img');
+                            $loggedAvatar = !empty($loggedProfileImg) && is_file(public_path('uploads/user/profile/' . $loggedProfileImg))
+                                ? asset('uploads/user/profile/' . $loggedProfileImg)
+                                : asset('assets/media/avatars/300-1.jpg');
+                        @endphp
+                        <img alt="Logo" src="{{ $loggedAvatar }}" />
                     </div>
                     <!--begin::User account menu-->
                     <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px"
@@ -788,12 +789,7 @@
                             <div class="menu-content d-flex align-items-center px-3">
                                 <!--begin::Avatar-->
                                 <div class="symbol symbol-50px me-5">
-                                    @if (getLoggedInUserInfo('logged_session_data.profile_img'))
-                                        <img alt="Logo"
-                                            src="{{ asset('uploads/user/profile/' . getLoggedInUserInfo('logged_session_data.profile_img')) }}" />
-                                    @else
-                                        <img alt="Logo" src="{{ asset('assets/media/avatars/300-1.jpg') }}" />
-                                    @endif
+                                    <img alt="Logo" src="{{ $loggedAvatar }}" />
                                 </div>
                                 <!--end::Avatar-->
                                 <!--begin::Username-->

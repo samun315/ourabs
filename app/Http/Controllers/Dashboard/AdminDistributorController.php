@@ -44,7 +44,7 @@ class AdminDistributorController extends Controller
     {
         Gate::authorize('dashboard.admin');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -74,7 +74,7 @@ class AdminDistributorController extends Controller
     {
         Gate::authorize('dashboard.admin');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -95,7 +95,7 @@ class AdminDistributorController extends Controller
         Gate::authorize('dashboard.admin');
         Gate::authorize('payment.adjust.balance.index');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -103,7 +103,7 @@ class AdminDistributorController extends Controller
 
         return view('dashboard.sub-distributors.send', [
             'seller' => $seller,
-            'diamonds' => Diamond::query()->where('active', 'YES')->get(),
+            'diamonds' => Diamond::query()->where('active', 'YES')->get(['amount', 'active']),
             'backRoute' => route('dashboard.admin.distributors'),
             'backLabel' => 'Distributor',
             'storeRoute' => route('dashboard.admin.distributors.send.store', $seller->id),
@@ -115,7 +115,7 @@ class AdminDistributorController extends Controller
         Gate::authorize('dashboard.admin');
         Gate::authorize('payment.adjust.balance.index');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -154,20 +154,40 @@ class AdminDistributorController extends Controller
 
     private function sellers(): Collection
     {
+        return $this->sellerQuery()
+            ->orderBy('users.full_name')
+            ->get($this->sellerColumns());
+    }
+
+    private function seller(int $seller): ?User
+    {
+        return $this->sellerQuery()
+            ->where('users.id', $seller)
+            ->first($this->sellerColumns());
+    }
+
+    private function sellerQuery()
+    {
         return User::query()
             ->leftJoin('accounts', 'accounts.user_id', '=', 'users.id')
-            ->where('users.role_id', (int) config('dashboard.distributor_role_id', 2))
-            ->orderBy('users.full_name')
-            ->get([
-                'users.id',
-                'users.full_name',
-                'users.email',
-                'users.phone',
-                'users.imo_id',
-                'users.profile_img',
-                'users.active',
-                'accounts.current_balance',
-            ]);
+            ->where('users.role_id', (int) config('dashboard.distributor_role_id', 2));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sellerColumns(): array
+    {
+        return [
+            'users.id',
+            'users.full_name',
+            'users.email',
+            'users.phone',
+            'users.imo_id',
+            'users.profile_img',
+            'users.active',
+            'accounts.current_balance',
+        ];
     }
 
     private function weeklyStats(Collection $sellerIds): Collection

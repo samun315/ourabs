@@ -70,8 +70,24 @@ class User extends Authenticatable
         return $this->belongsTo(UserRole::class, 'role_id');
     }
 
+    /** @var list<string>|null */
+    protected ?array $permissionSlugs = null;
+
     public function hasPermission($permission): bool
     {
-        return $this->role->permissions()->where('slug', $permission)->first() ? true : false;
+        if ($this->permissionSlugs === null) {
+            $this->loadMissing('role.permissions');
+            $this->permissionSlugs = $this->role
+                ? $this->role->permissions->pluck('slug')->filter()->values()->all()
+                : [];
+        }
+
+        foreach ($this->permissionSlugs as $slug) {
+            if (strcasecmp((string) $slug, (string) $permission) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -9,10 +9,12 @@
 <script src="{{ asset('assets/js/scripts.bundle.js') }}" {{ Sri::html('assets/js/scripts.bundle.js') }}></script>
 <!--end::Global Javascript Bundle-->
 
-<!--begin::Page Vendors Javascript(used by this page)-->
+@unless (request()->routeIs('dashboard', 'dashboard.*', 'marchant.sub-distributor.balance.request.create'))
+<!-- DataTable js -->
 <script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"
     {{ Sri::html('assets/plugins/custom/datatables/datatables.bundle.js') }}></script>
-<!--end::Page Vendors Javascript-->
+<!-- <script src="{{ asset('assets/js/pages/crud/datatables/extensions/buttons.js') }}"></script> -->
+@endunless
 
 <!--begin::Page Custom Javascript(used by this page)-->
 <script src="{{ asset('assets/js/widgets.bundle.js') }}" {{ Sri::html('assets/js/widgets.bundle.js') }}></script>
@@ -27,14 +29,11 @@
     {{ Sri::html('assets/js/custom/utilities/modals/users-search.js') }}></script>
 <!--end::Page Custom Javascript-->
 
-<!-- DataTable js -->
-<script src="{{ asset('assets/plugins/custom/datatables/datatables.bundle.js') }}"
-    {{ Sri::html('assets/plugins/custom/datatables/datatables.bundle.js') }}></script>
-<!-- <script src="{{ asset('assets/js/pages/crud/datatables/extensions/buttons.js') }}"></script> -->
-
+@unless (request()->routeIs('dashboard', 'dashboard.*', 'marchant.order.balance.approve.index', 'marchant.sub-distributor.balance.request.create'))
 <!-- Wait Me js -->
 <script src="{{ asset('assets/plugins/global/waitMe/waitMe.min.js') }}"
     {{ Sri::html('assets/plugins/global/waitMe/waitMe.min.js') }}></script>
+@endunless
 
 <script nonce="{{ $cspNonce }}">
     $(".alert-success").delay(2000).fadeOut("slow");
@@ -45,6 +44,7 @@
 <script src="{{ asset('assets/custom/js/common/common.js') }}" {{ Sri::html('assets/custom/js/common/common.js') }}>
 </script>
 
+@unless (request()->routeIs('dashboard', 'dashboard.*', 'marchant.order.balance.approve.index', 'marchant.sub-distributor.balance.request.create'))
 <!-- Jquery Validate js -->
 <script src="{{ asset('assets/plugins/global/jqueryValidate/jquery.validate.min.js') }}"
     {{ Sri::html('assets/plugins/global/jqueryValidate/jquery.validate.min.js') }}></script>
@@ -52,6 +52,7 @@
 <!-- Jquery Validate js -->
 <script src="{{ asset('assets/plugins/custom/draggable/jquery-nestable.js') }}"
     {{ Sri::html('assets/plugins/custom/draggable/jquery-nestable.js') }}></script>
+@endunless
 
 <script nonce="{{ $cspNonce }}">
     $(".menu .menu-item a").each(function () {

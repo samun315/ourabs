@@ -24,7 +24,7 @@
                 @endif
                 @forelse ($sellers as $seller)
                     @php
-                        $avatar = !empty($seller->profile_img)
+                        $avatar = !empty($seller->profile_img) && is_file(public_path('uploads/user/profile/' . $seller->profile_img))
                             ? asset('uploads/user/profile/' . $seller->profile_img)
                             : asset('assets/media/avatars/300-1.jpg');
                         $balance = (float) ($seller->current_balance ?? 0);

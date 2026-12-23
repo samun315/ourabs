@@ -58,15 +58,15 @@
                                 class="gift-card {{ $loop->first ? 'gift-card--selected' : '' }}"
                                 data-amount="{{ $packageAmount }}">
                                 <span class="gift-card__art">
-                                    <img src="{{ $diamondIcon }}" alt="">
+                                    <img src="{{ $diamondIcon }}" alt="" decoding="async">
                                 </span>
                                 <span class="gift-card__amount">
-                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
+                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="" decoding="async">
                                     {{ $packageLabel }}
                                 </span>
                                 <span class="gift-card__price">
                                     Price
-                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
+                                    <img class="gift-gem" src="{{ $diamondIcon }}" alt="" decoding="async">
                                     {{ $packageLabel }}
                                 </span>
                             </button>
@@ -90,12 +90,12 @@
                     <div class="gift-dock__summary">
                         <div class="gift-dock__price">
                             Price
-                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
+                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="" decoding="async">
                             <strong id="priceValue">0</strong>
                         </div>
                         <div class="gift-dock__balance">
                             Balance
-                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="">
+                            <img class="gift-gem" src="{{ $diamondIcon }}" alt="" decoding="async">
                             <span>{{ $balanceLabel }}</span>
                         </div>
                     </div>
@@ -109,7 +109,7 @@
                     <h2 class="gift-modal__title" id="giftModalTitle">Transfer Confirmation</h2>
                     <p class="gift-modal__label">Transfer Amount</p>
                     <p class="gift-modal__amount">
-                        <img src="{{ $diamondIcon }}" alt="">
+                        <img src="{{ $diamondIcon }}" alt="" decoding="async">
                         <strong id="giftModalAmount">0</strong>
                     </p>
                     <p class="gift-modal__id">User: <span id="giftModalId">{{ $seller->full_name }}</span></p>

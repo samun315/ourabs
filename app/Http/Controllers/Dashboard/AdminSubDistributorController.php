@@ -44,7 +44,7 @@ class AdminSubDistributorController extends Controller
     {
         Gate::authorize('dashboard.admin');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -66,7 +66,7 @@ class AdminSubDistributorController extends Controller
     {
         Gate::authorize('dashboard.admin');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -87,7 +87,7 @@ class AdminSubDistributorController extends Controller
         Gate::authorize('dashboard.admin');
         Gate::authorize('payment.adjust.balance.index');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -95,7 +95,7 @@ class AdminSubDistributorController extends Controller
 
         return view('dashboard.sub-distributors.send', [
             'seller' => $seller,
-            'diamonds' => Diamond::query()->where('active', 'YES')->get(),
+            'diamonds' => Diamond::query()->where('active', 'YES')->get(['amount', 'active']),
         ]);
     }
 
@@ -104,7 +104,7 @@ class AdminSubDistributorController extends Controller
         Gate::authorize('dashboard.admin');
         Gate::authorize('payment.adjust.balance.index');
 
-        $seller = $this->sellers()->firstWhere('id', $seller);
+        $seller = $this->seller($seller);
 
         if (! $seller) {
             abort(404);
@@ -143,22 +143,42 @@ class AdminSubDistributorController extends Controller
 
     private function sellers(): Collection
     {
+        return $this->sellerQuery()
+            ->orderBy('users.full_name')
+            ->get($this->sellerColumns());
+    }
+
+    private function seller(int $seller): ?User
+    {
+        return $this->sellerQuery()
+            ->where('users.id', $seller)
+            ->first($this->sellerColumns());
+    }
+
+    private function sellerQuery()
+    {
         return User::query()
             ->leftJoin('accounts', 'accounts.user_id', '=', 'users.id')
             ->leftJoin('users as distributors', 'distributors.id', '=', 'users.created_by')
-            ->where('users.role_id', (int) config('dashboard.sub_distributor_role_id', 3))
-            ->orderBy('users.full_name')
-            ->get([
-                'users.id',
-                'users.full_name',
-                'users.email',
-                'users.phone',
-                'users.imo_id',
-                'users.profile_img',
-                'users.active',
-                'accounts.current_balance',
-                'distributors.full_name as distributor_name',
-            ]);
+            ->where('users.role_id', (int) config('dashboard.sub_distributor_role_id', 3));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sellerColumns(): array
+    {
+        return [
+            'users.id',
+            'users.full_name',
+            'users.email',
+            'users.phone',
+            'users.imo_id',
+            'users.profile_img',
+            'users.active',
+            'accounts.current_balance',
+            'distributors.full_name as distributor_name',
+        ];
     }
 
     private function weeklyStats(Collection $sellerIds): Collection
