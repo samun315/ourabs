@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Marchant\Transfer;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -56,6 +57,26 @@ class AdminDistributorController extends Controller
         return view('dashboard.distributors.history', [
             'seller' => $seller,
             'transfers' => $transfers,
+        ]);
+    }
+
+    public function updateStatus(int $seller): JsonResponse
+    {
+        Gate::authorize('dashboard.admin');
+
+        $seller = $this->sellers()->firstWhere('id', $seller);
+
+        if (! $seller) {
+            abort(404);
+        }
+
+        $active = $seller->active === 'YES' ? 'NO' : 'YES';
+        User::query()->where('id', $seller->id)->update(['active' => $active]);
+
+        return response()->json([
+            'success' => true,
+            'active' => $active,
+            'message' => $active === 'YES' ? 'Distributor activated.' : 'Distributor deactivated.',
         ]);
     }
 

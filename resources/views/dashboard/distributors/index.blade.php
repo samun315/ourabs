@@ -14,7 +14,7 @@
 
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-fluid">
-            <div class="team-sellers">
+            <div class="team-sellers team-sellers--distributors">
                 @if ($sellers->isNotEmpty())
                     <label class="team-sellers__search">
                         <span class="visually-hidden">Search distributors</span>
@@ -55,6 +55,12 @@
                         <p class="team-seller__stat">Transfer diamonds this week: {{ $transferLabel }}</p>
 
                         <div class="team-seller__actions">
+                            <button type="button" class="team-seller__status {{ $seller->active === 'YES' ? 'is-active' : 'is-inactive' }}"
+                                data-id="{{ $seller->id }}"
+                                data-active="{{ $seller->active === 'YES' ? 'YES' : 'NO' }}"
+                                data-status-url="{{ route('dashboard.admin.distributors.status', $seller->id) }}">
+                                {{ $seller->active === 'YES' ? 'Active' : 'Deactive' }}
+                            </button>
                             <a class="team-seller__history" href="{{ route('dashboard.admin.distributors.history', $seller->id) }}">History</a>
                             @can('payment.adjust.balance.index')
                                 <a class="team-seller__send" href="{{ route('payment.adjust.balance.index', ['user_id' => $seller->id]) }}">Send balance</a>
@@ -76,4 +82,5 @@
 
 @section('page_script')
     <script src="{{ asset('assets/custom/js/dashboard/sub-distributors.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/sub-distributors.js')) }}"></script>
+    <script src="{{ asset('assets/custom/js/dashboard/distributor-status.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/distributor-status.js')) }}"></script>
 @endsection

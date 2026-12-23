@@ -113,6 +113,7 @@
 
 .team-seller__actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 14px;
@@ -120,7 +121,8 @@
 
 .team-seller__history,
 .team-seller__transfer,
-.team-seller__send {
+.team-seller__send,
+.team-seller__status {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -159,9 +161,43 @@
     color: #1f2430;
 }
 
+.team-seller__status {
+    cursor: pointer;
+}
+
+.team-seller__status.is-active {
+    color: #ffffff;
+    background: #16a34a;
+    border: 1px solid #16a34a;
+}
+
+.team-seller__status.is-active:hover {
+    color: #ffffff;
+    background: #15803d;
+    border-color: #15803d;
+}
+
+.team-seller__status.is-inactive {
+    color: #ffffff;
+    background: #dc2626;
+    border: 1px solid #dc2626;
+}
+
+.team-seller__status.is-inactive:hover {
+    color: #ffffff;
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.team-seller__status:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .team-seller__history:focus-visible,
 .team-seller__transfer:focus-visible,
-.team-seller__send:focus-visible {
+.team-seller__send:focus-visible,
+.team-seller__status:focus-visible {
     outline: 2px solid #e0a106;
     outline-offset: 2px;
 }
@@ -227,8 +263,38 @@
 
     .team-seller__history,
     .team-seller__transfer,
-    .team-seller__send {
+    .team-seller__send,
+    .team-seller__status {
         padding: 0 14px;
         font-size: 13px;
     }
+}
+
+.team-sellers--distributors .team-seller__balance svg path,
+.team-sellers--sub-distributors .team-seller__balance svg path {
+    fill: #111111;
+}
+
+.team-sellers--distributors .team-seller__balance strong,
+.team-sellers--sub-distributors .team-seller__balance strong {
+    color: #111111;
+}
+
+.team-sellers--distributors .team-seller__send,
+.team-sellers--sub-distributors .team-seller__send {
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.team-sellers--distributors .team-seller__send:hover,
+.team-sellers--sub-distributors .team-seller__send:hover {
+    color: #ffffff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.team-sellers--distributors .team-seller__send:focus-visible,
+.team-sellers--sub-distributors .team-seller__send:focus-visible {
+    outline-color: #2563eb;
 }
