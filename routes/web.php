@@ -64,6 +64,7 @@ Route::middleware(['web'])->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('dashboard/team-sellers', [TeamSellerController::class, 'index'])->name('dashboard.team-sellers');
         Route::get('dashboard/team-sellers/{seller}/history', [TeamSellerController::class, 'history'])->whereNumber('seller')->name('dashboard.team-sellers.history');
+        Route::put('dashboard/team-sellers/{seller}/status', [TeamSellerController::class, 'updateStatus'])->whereNumber('seller')->name('dashboard.team-sellers.status');
         Route::get('dashboard/sub-distributors', [AdminSubDistributorController::class, 'index'])->name('dashboard.admin.sub-distributors');
         Route::get('dashboard/sub-distributors/{seller}/history', [AdminSubDistributorController::class, 'history'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.history');
         Route::put('dashboard/sub-distributors/{seller}/status', [AdminSubDistributorController::class, 'updateStatus'])->whereNumber('seller')->name('dashboard.admin.sub-distributors.status');

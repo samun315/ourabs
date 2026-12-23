@@ -15,7 +15,7 @@
 
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-fluid">
-            <div class="team-sellers">
+            <div class="team-sellers team-sellers--team">
                 @forelse ($sellers as $seller)
                     @php
                         $avatar = !empty($seller->profile_img)
@@ -51,6 +51,12 @@
                         <p class="team-seller__stat">Transfer diamonds this week: {{ $transferLabel }}</p>
 
                         <div class="team-seller__actions">
+                            <button type="button" class="team-seller__status {{ $seller->active === 'YES' ? 'is-active' : 'is-inactive' }}"
+                                data-id="{{ $seller->id }}"
+                                data-active="{{ $seller->active === 'YES' ? 'YES' : 'NO' }}"
+                                data-status-url="{{ route('dashboard.team-sellers.status', $seller->id) }}">
+                                {{ $seller->active === 'YES' ? 'Active' : 'Deactive' }}
+                            </button>
                             <a class="team-seller__history" href="{{ route('dashboard.team-sellers.history', $seller->id) }}">History</a>
                             @can('marchant.transfer.balance.sub-distributor.index')
                                 <a class="team-seller__transfer"
@@ -66,4 +72,8 @@
             </div>
         </div>
     </div>
+@endsection
+
+@section('page_script')
+    <script src="{{ asset('assets/custom/js/dashboard/distributor-status.js') }}?v={{ filemtime(public_path('assets/custom/js/dashboard/distributor-status.js')) }}"></script>
 @endsection

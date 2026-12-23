@@ -533,6 +533,10 @@
     line-height: 1.2;
 }
 
+.gift-modal__amount strong {
+    color: #111111;
+}
+
 .gift-modal__amount img {
     width: 32px;
     height: 24px;
@@ -572,12 +576,12 @@
 
 .gift-modal__ok {
     border: 0;
-    background: #ffe14a;
-    color: #1f2430;
+    background: #2563eb;
+    color: #ffffff;
 }
 
 .gift-modal__ok:hover {
-    background: #ffd60a;
+    background: #1d4ed8;
 }
 
 .gift-add:focus-visible,

@@ -279,13 +279,31 @@
 }
 
 .team-sellers--distributors .team-seller__balance svg path,
-.team-sellers--sub-distributors .team-seller__balance svg path {
+.team-sellers--sub-distributors .team-seller__balance svg path,
+.team-sellers--team .team-seller__balance svg path {
     fill: #111111;
 }
 
 .team-sellers--distributors .team-seller__balance strong,
-.team-sellers--sub-distributors .team-seller__balance strong {
+.team-sellers--sub-distributors .team-seller__balance strong,
+.team-sellers--team .team-seller__balance strong {
     color: #111111;
+}
+
+.team-sellers--team .team-seller__transfer {
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.team-sellers--team .team-seller__transfer:hover {
+    color: #ffffff;
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.team-sellers--team .team-seller__transfer:focus-visible {
+    outline-color: #2563eb;
 }
 
 .team-sellers--distributors .team-seller__send,
