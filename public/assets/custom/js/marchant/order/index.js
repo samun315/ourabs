@@ -436,6 +436,38 @@ function fillOrderReceipt(orderDetails) {
     $("#orderReceipt").removeAttr("hidden");
 }
 
+function fillOrderDetailsModal(orderDetails) {
+    let orderStatus = "badge badge-danger";
+
+    if (orderDetails?.status == "Pending") {
+        orderStatus = "badge badge-warning";
+    } else if (orderDetails?.status == "Paid") {
+        orderStatus = "badge badge-success";
+    }
+
+    $(".bd_amount").text(orderDetails?.amount ?? "");
+    $(".diamond_amount").text(orderDetails?.diamond_quantity ?? "");
+    $(".kt_currency").text(orderDetails?.currency_code ?? "");
+    $(".rate-box").text(orderDetails?.rate ?? "");
+    $(".gateway_name_column").text(orderDetails?.gateway_name ?? "");
+    $(".kt_transaction_id").text(orderDetails?.transaction_id ?? "");
+    $(".kt_status").html(`<span class="${orderStatus}">${orderDetails?.status ?? ""}</span>`);
+    $(".kt_date_time").text(formatDate(orderDetails?.updated_at));
+
+    const photo = orderDetails?.attachment_url
+        ? window.location.origin + "/uploads/order/" + orderDetails.attachment_url
+        : "";
+    const photoLink = document.getElementById("link_image");
+    const photoImage = document.getElementById("uploaded_photo");
+
+    if (photoImage) {
+        photoImage.src = photo;
+    }
+    if (photoLink) {
+        photoLink.href = photo || "javascript:void(0)";
+    }
+}
+
 function getOrderBalanceDetails(id) {
     $.ajax({
         type: "GET",
@@ -443,6 +475,11 @@ function getOrderBalanceDetails(id) {
         dataType: "JSON",
         success: function (response) {
             if (response?.success && response?.statusCode === 200) {
+                if (document.getElementById("showModal")) {
+                    fillOrderDetailsModal(response.data);
+                    return;
+                }
+
                 fillOrderReceipt(response.data);
                 return;
             }
